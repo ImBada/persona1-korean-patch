@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페르소나 1 한국어 패치</title>
+<meta name="description" content="PSP 일본판 페르소나의 비공식 한국어 패치입니다.">
+<meta property="og:title" content="페르소나 1 한국어 패치">
+<meta property="og:description" content="PSP 일본판 페르소나의 비공식 한국어 패치입니다.">
+<link rel="icon" href="img/moon-glow.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* 폰트는 한국어 패치와 같은 Pretendard SemiBold */
+/* --z: 커맨드 메뉴에서 게임 픽셀을 키우는 배수, --u: 게임 화면(480x272)의 1픽셀 */
+:root{color-scheme:light;--u:max(100vw/480,100vh/400);--sans:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--z:2}
+@media(min-width:1300px) and (min-height:820px){:root{--z:3}}
+@supports(height:1svh){:root{--u:max(100vw/480,100svh/400)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;font:18px/1.5 var(--sans);font-weight:600;word-break:keep-all;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+.px{image-rendering:pixelated}
+
+/* 화면 전환: 주소가 #apply면 커맨드 메뉴, 아니면 타이틀 */
+.menu{display:none}.menu:target{display:flex}
+body:has(.menu:target) .title{display:none}
+.title,.menu{animation:in .4s}
+@keyframes in{from{opacity:0}}
+.menu li{animation:slide .3s backwards}.menu li:nth-child(2){animation-delay:.05s}
+@keyframes slide{from{translate:-100% 0}}
+
+/* 타이틀 화면 */
+.title{position:relative;isolation:isolate;overflow:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(75% 38% at 50% 58%,#c9a4d8,#c9a4d800),linear-gradient(#faf7fb,#eee6f1 24%,#dccbe3 46%,#cdb3d6 62%,#d9d3de)}
+.title>img{position:absolute;z-index:-2;max-width:none;user-select:none;pointer-events:none}
+.title::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#f7f4f800 72%,#f1eff3e6 97%),repeating-linear-gradient(135deg,#8a869030 0 calc(var(--u)*4.5),#fff0 0 calc(var(--u)*11));-webkit-mask:linear-gradient(#000,#0000 46%,#0000 58%,#000);mask:linear-gradient(#000,#0000 46%,#0000 58%,#000)}
+.pl{width:calc(var(--u)*400);left:calc(var(--u)*-186);top:calc(var(--u)*-272);animation:turn 240s linear infinite}
+.pd{width:calc(var(--u)*600);left:calc(50% - var(--u)*300);top:calc(56% - var(--u)*66);animation:turn 320s linear infinite reverse}
+.cl,.cr{width:calc(var(--u)*150);top:calc(50% - var(--u)*18);-webkit-mask:linear-gradient(#000 55%,#0000);mask:linear-gradient(#000 55%,#0000)}.cl{left:calc(var(--u)*-46)}.cr{right:calc(var(--u)*-58)}
+.hl,.hr{top:0;height:100%;opacity:.55}.hl{left:0}.hr{right:0;opacity:.72}
+.f{opacity:.5}
+.f1{width:calc(var(--u)*30);left:calc(50% - var(--u)*62);top:calc(50% - var(--u)*128)}
+.f2{width:calc(var(--u)*46);left:calc(50% - var(--u)*166);top:calc(50% + var(--u)*2);opacity:.75}
+.f3{width:calc(var(--u)*56);left:calc(50% - var(--u)*106);top:calc(50% - var(--u)*78)}
+.f4{width:calc(var(--u)*62);left:calc(50% + var(--u)*92);top:calc(50% - var(--u)*72)}
+.f5{width:calc(var(--u)*34);left:calc(50% + var(--u)*86);top:0}
+.f6{width:calc(var(--u)*46);left:calc(50% + var(--u)*50);top:calc(50% - var(--u)*66)}
+@keyframes turn{to{rotate:360deg}}
+
+.bar{display:flex;align-items:center;min-height:48px;background:#595959;color:#f4f4f4;font-size:22px;letter-spacing:.03em;line-height:1.2}
+.title .bar{margin:16px 0 0 8vw;padding:6px 4vw 6px 56px;clip-path:polygon(0 50%,24px 0,100% 0,100% 100%,24px 100%)}
+.key{margin-left:auto;padding-left:16px;display:flex;align-items:center;gap:8px;color:#b9b9b9;flex:none;font-size:19px}
+.key i{width:30px;height:30px;border-radius:50%;background:#000;display:grid;place-items:center}
+.key i::before{content:"";width:16px;height:16px;border:4px solid #fff;border-radius:50%}
+.key.x i::before{width:18px;height:18px;border:0;border-radius:0;background:linear-gradient(#fff,#fff) 50%/4px 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 4px no-repeat;rotate:45deg}
+a.key{align-self:stretch}a.key:hover{color:#fff}a.key:focus-visible{outline:2px solid #ffae21;outline-offset:-2px}
+
+.center{flex:1;display:grid;justify-items:center;align-content:center;padding:28px 0}
+h1{margin:0;font-weight:inherit;width:min(calc(var(--u)*318),88vw);line-height:0}
+h1 svg{width:100%;overflow:visible;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 14px #fffb)}
+.ko{margin:.3em 0 1.1em;font:600 clamp(20px,2.4vw,30px)/1.4 var(--sans);letter-spacing:.14em;text-indent:.14em;color:#333;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff,0 0 14px #fff}
+nav{display:grid;width:min(100%,calc(var(--u)*372));font:600 clamp(21px,2.3vw,31px)/1.3 var(--sans);letter-spacing:.05em}
+nav>*{padding:.42em 0;text-align:center;text-indent:.05em;color:#fff;text-shadow:0 0 5px #4d4b55,0 0 5px #4d4b55,0 0 10px #4d4b55;outline:0}
+nav .on{color:#1c1613;text-shadow:none;background:radial-gradient(50% 160% at 50% 50%,#ffc489,#ffa378 48%,#ff8a5a00)}
+nav>:focus-visible{box-shadow:inset 0 2px #1c1613,inset 0 -2px #1c1613}
+.note{margin:0;padding:0 16px 4px;text-align:center;font:600 15px/1.5 var(--sans);color:#45434a;text-shadow:0 0 6px #fff,0 0 6px #fff;word-break:keep-all;text-wrap:balance}.note span{display:inline-block}.ver{padding-bottom:18px;font-size:13px}
+
+/* 커맨드 메뉴 */
+.menu{position:relative;isolation:isolate;overflow:clip;min-height:100vh;min-height:100svh;flex-direction:column;color:#fff;background:repeating-linear-gradient(135deg,#000 0 calc(var(--z)*4.5px),#0e0e0e 0 calc(var(--z)*11px));padding-top:calc(var(--z)*4px)}
+.menu::before{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:min(56%,27vw + 120px);background:url(img/crater.webp) bottom/cover;mix-blend-mode:screen;opacity:.75;-webkit-mask:linear-gradient(#0000,#000 12%);mask:linear-gradient(#0000,#000 12%)}
+.menu .bar{min-height:calc(var(--z)*20px);padding:0 calc(var(--z)*76px) 0 calc(var(--z)*5px);background:linear-gradient(90deg,#595959 70%,#3c3c3c);gap:calc(var(--z)*5px);font-size:calc(var(--z)*3px + 16px)}
+.menu .bar img{flex:none;width:calc(var(--z)*83px)}
+.moon{position:absolute;right:0;top:0;width:calc(var(--z)*72px);height:calc(var(--z)*72px);background:url(img/ribbon.png) 0 0/100%;pointer-events:none}
+.moon *{position:absolute;background-repeat:no-repeat}
+.moon .g{right:calc(var(--z)*-1px);top:calc(var(--z)*-1px);width:calc(var(--z)*32px);height:calc(var(--z)*32px);background-image:url(img/moon-glow.png);background-size:100%}
+.moon .m{right:calc(var(--z)*3px);top:calc(var(--z)*3px);width:calc(var(--z)*24px);height:calc(var(--z)*24px);background-image:url(img/moons.png);background-size:800%}
+.moon s{height:calc(var(--z)*8px);background-image:url(img/moon-text.png);background-size:calc(var(--z)*208px)}
+.cols{position:relative;flex:1;display:flex;flex-wrap:wrap;gap:34px 40px;justify-content:space-between;align-content:flex-start;padding:calc(var(--z)*10px) 0 28px}
+ul{list-style:none;margin:0;padding:0;width:min(calc(var(--z)*105px + 180px),88vw);display:grid;align-content:start;gap:calc(var(--z)*2px + 3px);font-size:calc(var(--z)*4px + 15px);letter-spacing:.03em}
+li a{padding:calc(var(--z)*3px + 2px) 16px calc(var(--z)*3px + 2px) calc(var(--z)*12px + 16px)}
+li{line-height:1.35;border:2px solid #3f3f3f;border-left:0;background:linear-gradient(90deg,#4a4a4a,#4a4a4a00);transition:width .12s}
+li a{display:flex;align-items:center;justify-content:space-between;outline:0}
+li a::after{content:"";width:.8em;height:.68em;background:#8c8c8c;clip-path:polygon(0 0,100% 0,50% 100%)}
+li.on{width:calc(100% + 28px);border-color:#ffae21;background:linear-gradient(90deg,#c68718,#c6871826);color:#ffd21e;text-shadow:0 1px 2px #5a3a00}
+li.on a::after{background:#ffd21e}li a:focus-visible{outline:2px solid #ffd21e;outline-offset:3px}
+/* 장비 화면의 표 */
+.how{flex:1 1 440px;max-width:calc(var(--z)*110px + 420px);margin:0 calc(var(--z)*30px) 0 auto;animation:in .5s}
+.how h2{margin:0 0 6px;color:#8f8f8f;font-size:calc(var(--z)*2px + 13px);font-weight:600;text-align:center}
+.how ol{list-style:none;counter-reset:n;margin:0;padding:calc(var(--z)*2px) 20px;border:2px solid #3f3f3f;border-right-width:calc(var(--z)*4px);background:#0009;font-size:calc(var(--z)*2px + 14px)}
+.how li{counter-increment:n;position:relative;padding:.7em 0 .7em 2em;border:0;background:none;line-height:1.55;word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere;animation:none}
+.how li+li{border-top:1px solid #3f3f3f}
+.how li::before{content:counter(n);position:absolute;left:.1em;color:#ffc71e;font-size:1.25em;line-height:1.24}
+.how b{color:#ffc71e;font-weight:inherit}.how em{font-style:normal;color:#ff8f6b}
+.how p{margin:.25em 0 0;display:flex;flex-wrap:wrap;gap:0 1em}.how p b{min-width:6.6em}
+dt{color:#ffc71e}dd{margin:0;overflow-wrap:anywhere}
+/* 소지금과 시간 자리의 띠 */
+.iso{flex:0 0 100%;margin:0;display:grid;justify-items:end;gap:10px}
+.iso div{width:min(560px,100%);display:flex;flex-wrap:wrap;gap:0 18px;justify-content:flex-end;align-items:baseline;padding:14px 24px 5px 60px;background:linear-gradient(90deg,#000,#0000 40%),linear-gradient(#1110,#4a4a4a)}
+.iso dt{color:#a5a5a5;font-size:18px}.iso dd{font-size:20px;text-align:right}.iso .h{font-size:16px}
+/* 게임 엔딩 크레딧과 같은 모양 */
+.credit{padding:0 16px calc(var(--z)*9px);text-align:center;font-size:calc(var(--z)*4px + 14px);font-weight:400;line-height:1.55}
+.credit h2{margin:0 0 .3em;color:#f41414;font-size:.84em;font-weight:600}
+.credit h2::before,.credit h2::after{content:"";display:inline-block;width:.62em;height:.62em;margin:0 .45em;background:currentColor}
+.credit p{margin:0}
+.credit .ai{margin-top:calc(var(--z)*7px);font-size:15px;color:#c9c9c9;text-shadow:0 0 4px #000,0 0 4px #000}.ai span{display:inline-block}
+/* 크레딧을 왼쪽 아래 빈 자리에 두어 FHD에서 세로 스크롤이 생기지 않게 */
+@media(min-width:1000px){.credit{position:absolute;left:calc(var(--z)*12px + 16px);bottom:calc(var(--z)*9px);padding:0;text-align:left}.credit h2::before{margin-left:0}.credit .ai{margin-top:calc(var(--z)*4px)}.credit .ai span{display:block}}
+@media(min-width:1000px) and (max-height:660px){.cols{row-gap:14px;padding-bottom:10px}.how li{padding:.45em 0 .45em 2em}.iso{gap:6px}.iso div{padding-top:8px}}
+@media(max-width:700px){
+.bar{font-size:18px;min-height:44px}.title .bar{margin-left:16px;padding:6px 14px 6px 38px}.key{font-size:16px}.key i{width:26px;height:26px}
+.menu .bar{padding-right:122px;gap:8px;font-size:17px;letter-spacing:0}.menu .bar img{display:none}.menu .key{padding-left:8px}.menu .key span{display:none}
+.cl{left:calc(var(--u)*-86)}.cr{right:calc(var(--u)*-98)}.hl{left:-18vw}.hr{right:-24vw}
+.pl{left:calc(var(--u)*-250)}.pd{top:calc(51% - var(--u)*62)}
+.cols{padding-top:52px}
+.how{flex-basis:100%;margin:0 12px}.how ol{padding:4px 14px;font-size:17px}.iso div{padding:12px 16px 5px}.iso .h{font-size:14px}
+}
+@media(max-width:350px){.title .key{display:none}.menu .bar{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="title" id="title">
+<img class="pl" src="img/planet-light.webp" alt="">
+<img class="f f3" src="img/fig3.webp" alt=""><img class="f f4" src="img/fig4.webp" alt=""><img class="f f1" src="img/fig1.webp" alt=""><img class="f f5" src="img/fig5.webp" alt=""><img class="f f6" src="img/fig6.webp" alt="">
+<img class="pd" src="img/planet-dark.webp" alt=""><img class="f f2" src="img/fig2.webp" alt="">
+<img class="hl" src="img/person-left.webp" alt=""><img class="hr" src="img/person-right.webp" alt="">
+<img class="cl" src="img/city-left.webp" alt=""><img class="cr" src="img/city-right.webp" alt="">
+<div class="bar"><span class="tip">한국어 패치를 내려받습니다</span><span class="key" aria-hidden="true"><i></i>결정</span></div>
+<div class="center">
+<h1><svg viewBox="80 46 1242 268" role="img" aria-label="Persona"><defs><path id="logo" d="M104 300V70H215A55 55 0 0 1 215 180H104M298 209H462A82 82 0 1 0 443 262M508 300V191A64 64 0 0 1 572 127M710 160C704 138 682 126 657 126C626 126 603 141 603 163C603 186 620 193 655 203C697 215 718 222 718 248C718 274 692 290 660 290C626 290 604 274 598 250M758 209A82 82 0 1 0 922 209A82 82 0 1 0 758 209M968 300V189A62 62 0 0 1 1092 189V300M1134 209A82 82 0 1 0 1298 209A82 82 0 1 0 1134 209M1298 209V300"/></defs><g fill="none" stroke-linejoin="miter"><path d="M104 312V70H215A55 55 0 0 1 215 180H104M298 209H462A82 82 0 1 0 443 262L437 271M508 312V191A64 64 0 0 1 572 127H584M714 171L710 160C704 138 682 126 657 126C626 126 603 141 603 163C603 186 620 193 655 203C697 215 718 222 718 248C718 274 692 290 660 290C626 290 604 274 598 250L595 239M758 209A82 82 0 1 0 922 209A82 82 0 1 0 758 209M968 312V189A62 62 0 0 1 1092 189V312M1134 209A82 82 0 1 0 1298 209A82 82 0 1 0 1134 209M1298 200V312" stroke="#fff" stroke-width="44"/><use href="#logo" stroke="#4b4b4b" stroke-width="20"/></g></svg></h1>
+<p class="ko">한국어 패치</p>
+<nav>
+<a class="on" data-tip="한국어 패치를 내려받습니다" href="#apply">패치 다운로드</a>
+<a data-tip="음악을 PSX판으로 바꿉니다" href="music.html">PSX 사운드트랙 패치</a>
+<a data-tip="GitHub 이슈로 문의합니다" href="https://github.com/ImBada/persona1-korean-patch/issues" target="_blank" rel="noopener">문의</a>
+</nav>
+</div>
+<p class="note"><span>본 한국어 패치는 비공식 팬번역입니다.</span> <span>게임에 대한 모든 판권은 ©SEGA ©ATLUS에게 있습니다.</span> <span>본 패치는 판권자의 요청에 의해 예고 없이 배포 중단될 수 있습니다.</span></p>
+<p class="note ver">v1.0 실기 검증 완료, 번역 100%, 텍스처 100%</p>
+</main>
+<section class="menu" id="apply" aria-label="패치 다운로드와 적용">
+<div class="bar"><img class="px" src="img/command.png" alt=""><span class="tip">패치를 내려받습니다</span><a class="key x" href="#title" aria-label="뒤로"><i></i><span>뒤로</span></a></div>
+<div class="moon" id="moon" aria-hidden="true"></div>
+<div class="cols">
+<ul>
+<li class="on"><a data-tip="패치를 내려받습니다" href="https://github.com/ImBada/persona1-korean-patch/releases/latest/download/Persona-KO.xdelta">패치 파일 받기</a></li>
+<li><a data-tip="적용 프로그램을 받습니다" href="https://github.com/marco-calautti/DeltaPatcher/releases/latest" target="_blank" rel="noopener">Delta Patcher 받기</a></li>
+</ul>
+<div class="how">
+<h2>설치 방법</h2>
+<ol>
+<li>패치 파일과 Delta Patcher를 받습니다. Delta Patcher는 사용하는 운영체제에 맞는 파일을 받아 압축을 풉니다.</li>
+<li>원본 ISO를 복사해 따로 보관합니다. <em>패치하면 선택한 ISO 파일이 한국어판으로 바뀝니다.</em></li>
+<li>Delta Patcher를 실행하고 두 파일을 선택합니다.
+<p><b>Original file</b> 원본 ISO</p><p><b>XDelta patch</b> Persona-KO.xdelta</p></li>
+<li><b>Apply patch</b>를 누릅니다. “Patch successfully applied!”가 나오면 완료입니다. 선택했던 ISO로 게임을 실행합니다.</li>
+</ol>
+</div>
+<dl class="iso"><div><dt>원본 ISO</dt><dd>일본판 ULJM-05422 v1.02</dd></div><div><dt>SHA-1</dt><dd class="h">66e76366d412fc4ac3f5c71923fb89a2e594f1c9</dd></div></dl>
+</div>
+<div class="credit"><h2>한국어 번역</h2><p>임바다</p><p>최준혁</p><p class="ai">작업 과정에 일부 생성형 AI를 사용하였습니다. <span>모든 번역과 리소스는 사람이 여러 번 검수를 거쳤습니다.</span></p></div>
+</section>
+<script>
+{
+// 메뉴 커서: 게임처럼 고른 항목의 설명을 위쪽 막대에 표시
+for(const box of document.querySelectorAll('.title,.menu')){
+  const items=[...box.querySelectorAll('[data-tip]')], tip=box.querySelector('.tip');
+  const pick=a=>{items.forEach(i=>(i.closest('li')||i).classList.toggle('on',i===a));tip.textContent=a.dataset.tip};
+  items.forEach((a,n)=>{
+    for(const e of ['pointerenter','focus','click'])a.addEventListener(e,()=>pick(a));
+    a.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();items[(n+d+items.length)%items.length].focus()}});
+  });
+}
+// 화면이 바뀌면 초점도 옮기고, Esc로 타이틀에 돌아가기
+addEventListener('hashchange',()=>document.querySelector(location.hash==='#apply'?'ul a':'nav a').focus());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash==='#apply')location.hash='title'});
+// 오늘의 실제 월령을 게임의 16단계 스프라이트로 표시 (7 = 만월, 15 = 신월)
+const age=((Date.now()/864e5-10962.76)/29.530588%1+1)%1, k=(Math.round(age*16)+15)%16;
+const word={3:[176,30],11:[176,30],7:[32,28],15:[0,26]}[k], n=k<8?k+1:15-k;
+const z=v=>`calc(var(--z)*${v}px)`, s=(x,w,r,t)=>`<s style="right:${z(r)};top:${z(t)};width:${z(w)};background-position:${z(-x)} 0"></s>`;
+document.getElementById('moon').innerHTML='<i class="g px"></i><i class="m px" style="background-position:'+z(-k%8*24)+' '+z(k>7?-24:0)+'"></i>'
+  +(word?s(...word,31,19):s(96+n*8,8,49,19)+s(168,8,41,19)+s(160,8,32,19))+s(64,36,5,29);
+}
+</script>
+</body>
+</html>

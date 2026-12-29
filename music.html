@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페르소나 1 한국어판 PSX 음악 설치 도구</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{color-scheme:dark;--line:#3f3f3f;--dim:#b0b0b0;--on:#ffae21;font:600 17px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(135deg,#000 0 9px,#0c0c0c 0 18px) fixed;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:760px;margin:auto;padding:40px 20px 60px}
+h1{margin:0;font-size:28px;line-height:1.3}
+h2{margin:36px 0 10px;font-size:19px;color:var(--on)}
+p,ol{margin:8px 0}ol{padding-left:1.4em}
+a{color:var(--on)}
+.dim{color:var(--dim);font-size:15px;font-weight:500}
+.file{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:14px 0;padding:18px 20px;border:2px dashed #8a8a8a;background:#222c;cursor:pointer}
+.file:hover,.file.over{border-color:var(--on);background:#3a2c10}
+.file:focus-within{outline:2px solid #fff;outline-offset:3px}
+.file.set{border:2px solid var(--on)}
+.file.busy{cursor:default;opacity:.6;pointer-events:none}
+.file>span:first-child{flex:1 1 300px}
+.file b,.file .dim,.file .name{display:block}
+.file .pick{padding:9px 20px;border:2px solid var(--on);background:#c68718;color:#000}
+.file.set .pick{background:none;color:var(--on)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.name{margin-top:6px;color:#fff}
+.file.set .name{color:var(--on)}
+.ways{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px;margin:14px 0}
+.way{flex:1 1 260px;padding:18px 20px;border:2px solid #8a8a8a;background:#222c;cursor:pointer}
+.way:hover{border-color:var(--on)}
+.way:has(:checked){border-color:var(--on);background:#3a2c10}
+.way:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.way:has(:disabled){cursor:default;opacity:.6;pointer-events:none}
+.way input{width:18px;height:18px;margin:0 10px 0 0;vertical-align:-2px;accent-color:var(--on)}
+.way .dim{display:block;margin-top:6px}
+.or{align-self:center;color:var(--dim)}
+.panel{margin:20px 0;padding:6px 20px 20px;border-left:4px solid var(--on)}
+.panel button{margin-top:8px}
+@media(max-width:640px){.or{width:100%;text-align:center}}
+button{font:inherit;padding:12px 22px;border:2px solid var(--on);background:#c68718;color:#000;cursor:pointer}
+button:disabled{border-color:var(--line);background:none;color:#8a8a8a;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+progress{width:100%;height:10px;margin-top:20px;accent-color:var(--on)}
+#status{white-space:pre-line;min-height:1.6em}
+#status.bad{color:#ff8d8d}
+code{font:500 .92em ui-monospace,Menlo,Consolas,monospace;background:#333;padding:.1em .35em}
+pre{margin:8px 0 0;padding:12px 16px;background:#222;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.panel li{margin:8px 0}.panel li .dim{display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← 한국어 패치</a></p>
+<h1>페르소나 1 한국어판 PSX 음악 설치 도구</h1>
+<p>PSP 「페르소나 1」 한국어판의 음악을 PSX판 음악으로 바꿔 줍니다.</p>
+<p class="dim">고른 파일은 이 컴퓨터 안에서만 처리하고 어디에도 올리지 않습니다. 고른 ISO는 읽기만 하고 수정하지 않습니다.</p>
+
+<h2>1. 파일 고르기</h2>
+<p>아래 세 칸에 파일을 하나씩 넣어 주세요.</p>
+<label class="file"><span><b>한글판 ISO</b><span class="dim">한국어 패치를 적용한 ISO</span><span class="name"></span></span><span class="pick"></span><input type="file" id="korean"></label>
+<label class="file"><span><b>일본판 원본 ISO</b><span class="dim">한국어 패치를 적용하기 전의 ISO. 음악 모드를 푸는 데만 씁니다.</span><span class="name"></span></span><span class="pick"></span><input type="file" id="original"></label>
+<label class="file"><span><b>음악 모드</b><span class="dim">Japan Version 2.3++ BUGFIX의 ZIP. 압축을 풀었다면 그 안의 큰 .xdelta 파일을 고르세요.</span><span class="name"></span></span><span class="pick"></span><input type="file" id="mod"></label>
+<p class="dim">이 도구에는 음악 모드가 들어 있지 않습니다. <a href="https://gamebanana.com/wips/68611" target="_blank" rel="noopener">Persona Music Restoration 페이지</a>의 Alternate File Sources에서 직접 받아 주세요. (약 600MB, 제작 Quantum_Dog, TopCape 외)</p>
+
+<h2>2. 방식 고르기</h2>
+<p>두 방식 중 하나만 고르세요. 나오는 음악은 같습니다.</p>
+<div class="ways" role="radiogroup" aria-label="방식 고르기">
+<label class="way"><input type="radio" name="way" value="plugin"><b>PPSSPP에 설치</b><span class="dim">한글판 ISO는 그대로 두고, PPSSPP에 플러그인 설치를 통해서 음악을 바꿉니다. PPSSPP에서만 됩니다.</span></label>
+<span class="or">또는</span>
+<label class="way"><input type="radio" name="way" value="iso"><b>새 ISO 만들기</b><span class="dim">음악이 포함된 새 ISO를 생성합니다. PSP 실기에서 구동할 수 있습니다. 저장 공간이 약 1GB 필요합니다.</span></label>
+</div>
+<div class="panel" id="panel-plugin" hidden>
+<button id="download" disabled>ZIP으로 받기</button>
+<p>ZIP을 받은 뒤 아래 순서대로 넣어 주세요.</p>
+<ol>
+<li>받은 ZIP의 압축을 풉니다. <code>psxmusic</code> 폴더가 나옵니다.</li>
+<li>PPSSPP를 켜고 위쪽 메뉴에서 <b>파일 → 메모리 스틱 열기</b>를 누릅니다. <code>PSP</code> 폴더가 들어 있는 폴더가 열립니다.<span class="dim">메뉴가 보이지 않으면 설정 → 시스템 → 메모리 스틱 폴더 표시를 누르세요.</span></li>
+<li><code>PSP</code> 폴더 안의 <code>PLUGINS</code> 폴더로 들어갑니다. <code>PLUGINS</code> 폴더가 없으면 새로 만드세요.</li>
+<li>1번에서 나온 <code>psxmusic</code> 폴더를 그 안에 넣습니다. 이미 있으면 새것으로 바꾸세요.</li>
+<li>PPSSPP를 완전히 껐다 켠 뒤 게임을 시작합니다.</li>
+</ol>
+<p>다 넣으면 이런 모양이 됩니다.</p>
+<pre>PSP
+└─ PLUGINS
+   └─ psxmusic
+      ├─ data
+      ├─ ko
+      ├─ plugin.ini
+      └─ psxmusic.prx</pre>
+</div>
+<div class="panel" id="panel-iso" hidden>
+<p>음악이 들어간 새로운 ISO를 생성합니다.</p>
+<button id="iso" disabled>새 ISO 만들기</button>
+</div>
+<p id="missing" class="dim" hidden></p>
+<progress id="bar" max="1" hidden></progress>
+<p id="status" role="status"></p>
+
+<h2>알아 두기</h2>
+<ol>
+<li>PPSSPP를 사용하는 경우, 음악을 넣은 뒤에는 세이브 스테이트가 아니라 <b>게임 안에서 저장한 데이터</b>로 이어서 하세요. 세이브 스테이트에는 예전 게임 코드가 들어 있습니다.</li>
+<li>한글판이 업데이트되면 새 한글판 ISO로 다시 설치하거나 ISO를 다시 만드세요.</li>
+<li>PPSSPP에 설치한 음악을 끄려면 <code>PSP/PLUGINS/psxmusic/plugin.ini</code>의 <code>true</code>를 <code>false</code>로 바꾸고, 제거하려면 <code>psxmusic</code> 폴더를 지우세요.</li>
+</ol>
+</main>
+<script>
+/* The installer's logic. A port of psxmusic/*.py: both must give byte-identical results. */
+'use strict';
+const PsxMusic = (() => {
+  const SECTOR = 2048, DISC_ID = 'ULJM-05422';
+  const EVENTS = [0, 1, 2, 3].map(x => `E${x}.BIN`);
+  const MUSIC = Array.from({length: 127}, (_, i) => `bgm${43 + i}.at3`);
+  const SYSDIR = 'PSP_GAME/SYSDIR/', PACK = 'PSP_GAME/USRDIR/pack/', SDATA = 'PSP_GAME/USRDIR/sdata/';
+  const TESTED_MOD = 'c850d5406a91e5993787adef8ffc13d4a64a6a60'; // JP v2.3++ BUGFIX
+
+  class SetupError extends Error {
+    constructor(code, detail = '') { super(code + (detail && ': ' + detail)); this.code = code; this.detail = detail; }
+  }
+
+  // ---- bytes ----
+  const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const u32 = (b, o) => view(b).getUint32(o, true);
+  const u16 = (b, o) => { if (o < 0 || o + 2 > b.length) throw new RangeError('u16'); return b[o] << 8 | b[o + 1]; };
+  const put32 = (b, o, v) => view(b).setUint32(o, v, true);
+  const latin = b => String.fromCharCode(...b);
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const range = (a, b, step = 1) => { const r = []; for (let i = a; i < b; i += step) r.push(i); return r; };
+  function concat(parts) {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+  const words = list => { const b = new Uint8Array(list.length * 4); list.forEach((v, i) => put32(b, i * 4, v)); return b; };
+
+  async function readBlob(blob, pos, n) {
+    return new Uint8Array(await blob.slice(pos, pos + n).arrayBuffer());
+  }
+
+  /** Deflated data read front to back. Unpacking it into one Blob fails when the disk is nearly full. */
+  class Inflated {
+    constructor(blob, size) { Object.assign(this, {blob, size, reader: null, chunks: [], start: 0, end: 0}); }
+
+    async read(pos, n) {
+      n = Math.max(0, Math.min(n, this.size - pos));
+      if (!this.reader || pos < this.start) {
+        this.close();
+        this.reader = this.blob.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+        this.chunks = []; this.start = this.end = 0;
+      }
+      while (this.end < pos + n) {
+        const {done, value} = await this.reader.read().catch(e => {
+          if (e instanceof TypeError) throw new SetupError('mod-damaged', 'deflate');
+          throw e;
+        });
+        if (done) throw new SetupError('mod-damaged', 'deflate');
+        this.chunks.push(value);
+        this.end += value.length;
+        while (this.chunks.length && this.start + this.chunks[0].length <= pos) this.start += this.chunks.shift().length;
+      }
+      const out = new Uint8Array(n);
+      let at = this.start;
+      for (const c of this.chunks) {
+        const from = Math.max(pos, at), to = Math.min(pos + n, at + c.length);
+        if (from < to) out.set(c.subarray(from - at, to - at), from - pos);
+        at += c.length;
+      }
+      return out;
+    }
+
+    close() { if (this.reader) this.reader.cancel().catch(() => {}); this.reader = null; }
+  }
+  const plain = blob => ({size: blob.size, read: (p, n) => readBlob(blob, p, n), close() {}});
+
+  function adler32(b) {
+    let x = 1, y = 0;
+    for (let i = 0; i < b.length;) {
+      for (const end = Math.min(i + 3800, b.length); i < end; i++) { x += b[i]; y += x; }
+      x %= 65521; y %= 65521;
+    }
+    return (y * 65536 + x) >>> 0;
+  }
+
+  function sha1(b) {
+    const h = new Int32Array([0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0]), w = new Int32Array(80);
+    const full = b.length & ~63, tail = new Uint8Array(b.length - full < 56 ? 64 : 128);
+    tail.set(b.subarray(full));
+    tail[b.length - full] = 0x80;
+    view(tail).setUint32(tail.length - 8, Math.floor(b.length / 0x20000000));
+    view(tail).setUint32(tail.length - 4, b.length << 3 >>> 0);
+    for (const [d, end] of [[b, full], [tail, tail.length]]) {
+      const v = view(d);
+      for (let p = 0; p < end; p += 64) {
+        for (let i = 0; i < 16; i++) w[i] = v.getInt32(p + 4 * i);
+        for (let i = 16; i < 80; i++) { const t = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = t << 1 | t >>> 31; }
+        let [a, x, c, e, g] = h;
+        for (let i = 0; i < 80; i++) {
+          const f = i < 20 ? (x & c | ~x & e) + 0x5A827999 : i < 40 ? (x ^ c ^ e) + 0x6ED9EBA1
+            : i < 60 ? (x & c | x & e | c & e) + 0x8F1BBCDC : (x ^ c ^ e) + 0xCA62C1D6;
+          const t = (a << 5 | a >>> 27) + f + g + w[i] | 0;
+          g = e; e = c; c = x << 30 | x >>> 2; x = a; a = t;
+        }
+        h[0] += a; h[1] += x; h[2] += c; h[3] += e; h[4] += g;
+      }
+    }
+    const out = new Uint8Array(20);
+    h.forEach((x, i) => view(out).setInt32(i * 4, x));
+    return out;
+  }
+
+  // ---- xdelta3 (VCDIFF) without secondary compression; decodes only the windows that are read ----
+  const TABLE = (() => {
+    const [ADD, RUN, COPY] = [1, 2, 3], t = [[[RUN, 0, 0]]];
+    for (let s = 0; s < 18; s++) t.push([[ADD, s, 0]]);
+    for (let m = 0; m < 9; m++) for (const s of [0, ...range(4, 19)]) t.push([[COPY, s, m]]);
+    for (let m = 0; m < 6; m++) for (let a = 1; a < 5; a++) for (let c = 4; c < 7; c++) t.push([[ADD, a, 0], [COPY, c, m]]);
+    for (let m = 6; m < 9; m++) for (let a = 1; a < 5; a++) t.push([[ADD, a, 0], [COPY, 4, m]]);
+    for (let m = 0; m < 9; m++) t.push([[COPY, 4, m], [ADD, 1, 0]]);
+    return t;
+  })();
+
+  class PatchedFile {
+    static async open(patch, source) {
+      const f = new PatchedFile();
+      Object.assign(f, {patch, source, windows: [], size: 0, cached: -1, cache: null});
+      await f.index();
+      return f;
+    }
+
+    async index() {
+      const cut = () => new SetupError('mod-damaged', 'cut short');
+      let head = await this.patch.read(0, 65536), base = 0, p = 0;
+      const byte = () => { if (p >= head.length) throw cut(); return head[p++]; };
+      const int = () => { let v = 0, c; do { c = byte(); v = v * 128 + (c & 127); } while (c > 127); return v; };
+      if (byte() !== 0xD6 || byte() !== 0xC3 || byte() !== 0xC4 || byte()) throw new SetupError('not-mod');
+      const flags = byte();
+      if (flags & 3) throw new SetupError('mod-damaged', 'compressed xdelta');
+      if (flags & 4) { const n = int(); p += n; }
+      let pos = p;
+      while (pos < this.patch.size) {
+        head = await this.patch.read(pos, 64); base = pos; p = 0;
+        const ind = byte();
+        if (ind & ~5) throw new SetupError('mod-damaged', 'window type');
+        const slen = ind & 1 ? int() : 0, spos = ind & 1 ? int() : 0;
+        const length = int(), start = base + p, tlen = int();
+        if (byte()) throw new SetupError('mod-damaged', 'compressed xdelta');
+        const sizes = [int(), int(), int()];
+        let adler = null;
+        if (ind & 4) { adler = 0; for (let i = 0; i < 4; i++) adler = adler * 256 + byte(); }
+        const data = base + p;
+        if (data - start + sizes[0] + sizes[1] + sizes[2] !== length) throw new SetupError('mod-damaged', 'window size');
+        pos = start + length;
+        if (pos > this.patch.size) throw cut();
+        this.windows.push({at: this.size, tlen, spos, slen, adler, data, sizes});
+        this.size += tlen;
+      }
+    }
+
+    async readAt(pos, n) {
+      if (pos < 0 || pos + n > this.size) throw new SetupError('mod-damaged', 'read past the end');
+      const out = [];
+      for (let i = 0; i < this.windows.length && n; i++) {
+        const w = this.windows[i];
+        if (pos < w.at || pos >= w.at + w.tlen) continue;
+        if (this.cached !== i) { this.cache = await this.decode(w); this.cached = i; }
+        const part = this.cache.slice(pos - w.at, pos - w.at + n);
+        out.push(part);
+        pos += part.length; n -= part.length;
+      }
+      return out.length === 1 ? out[0] : concat(out);
+    }
+
+    async decode(w) {
+      const [na, ni, nd] = w.sizes, all = await this.patch.read(w.data, na + ni + nd);
+      const adds = all.subarray(0, na), inst = all.subarray(na, na + ni), addr = all.subarray(na + ni);
+      // U is the source segment followed by the target decoded so far.
+      const U = new Uint8Array(w.slen + w.tlen), source = await readBlob(this.source, w.spos, w.slen);
+      if (source.length !== w.slen) throw new SetupError('mod-mismatch');
+      U.set(source);
+      const near = [0, 0, 0, 0], recent = new Array(768).fill(0), bad = () => new SetupError('mod-damaged', 'instructions');
+      let slot = 0, ip = 0, dp = 0, ap = 0, here = w.slen;
+      while (ip < ni) {
+        for (let [kind, size, mode] of TABLE[inst[ip++]]) {
+          if (!size) { let c; do { c = inst[ip++]; size = size * 128 + (c & 127); } while (c > 127); }
+          if (here + size > U.length) throw bad();
+          if (kind === 3) {
+            let a = 0;
+            if (mode > 5) a = recent[(mode - 6) * 256 + addr[ap++]];
+            else {
+              let c;
+              do { c = addr[ap++]; a = a * 128 + (c & 127); } while (c > 127);
+              if (mode === 1) a = here - a; else if (mode) a += near[mode - 2];
+            }
+            if (!(a >= 0 && a < here)) throw bad();
+            near[slot] = a; slot = slot + 1 & 3; recent[a % 768] = a;
+            if (a + size <= here) U.copyWithin(here, a, a + size);
+            else for (let i = 0; i < size; i++) U[here + i] = U[a + i]; // repeats its own output
+          } else if (kind === 1) {
+            if (dp + size > na) throw bad();
+            U.set(adds.subarray(dp, dp + size), here); dp += size;
+          } else U.fill(adds[dp++], here, here + size);
+          here += size;
+        }
+      }
+      const out = U.subarray(w.slen);
+      if (here !== U.length) throw bad();
+      if (w.adler !== null && adler32(out) !== w.adler) throw new SetupError('mod-mismatch');
+      return out;
+    }
+  }
+
+  // ---- ZIP input ----
+  async function largestDelta(zip) {
+    const bad = () => new SetupError('mod-damaged', 'zip'), from = Math.max(0, zip.size - 66000);
+    const tail = await readBlob(zip, from, 66000);
+    let e = tail.length - 22;
+    while (e >= 0 && u32(tail, e) !== 0x06054B50) e--;
+    if (e < 0) throw bad();
+    const dir = await readBlob(zip, u32(tail, e + 16), u32(tail, e + 12));
+    let best = null;
+    for (let p = 0; p + 46 <= dir.length;) {
+      if (u32(dir, p) !== 0x02014B50) throw bad();
+      const v = view(dir), n = v.getUint16(p + 28, true);
+      const name = latin(dir.subarray(p + 46, p + 46 + n)).toLowerCase();
+      const f = {method: v.getUint16(p + 10, true), packed: u32(dir, p + 20), size: u32(dir, p + 24), at: u32(dir, p + 42)};
+      // The archive also holds a tiny patch for updating older versions.
+      if (name.endsWith('.xdelta') && (!best || f.size > best.size)) best = f;
+      p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    if (!best) throw new SetupError('not-mod');
+    const h = await readBlob(zip, best.at, 30);
+    if (h.length < 30 || u32(h, 0) !== 0x04034B50) throw bad();
+    const start = best.at + 30 + view(h).getUint16(26, true) + view(h).getUint16(28, true);
+    const data = zip.slice(start, start + best.packed);
+    if (best.method !== 0 && best.method !== 8) throw bad();
+    return best.method ? new Inflated(data, best.size) : plain(data);
+  }
+
+  // ---- ISO 9660 ----
+  class Iso {
+    static async open(readAt) {
+      const iso = new Iso(), pvd = await readAt(16 * SECTOR, SECTOR);
+      if (latin(pvd.subarray(1, 6)) !== 'CD001') throw new RangeError('not an ISO image');
+      iso.readAt = readAt; iso.files = new Map(); iso.folders = new Map();
+      iso.records = new Map(); // path -> offset of its directory record in the image
+      await iso.walk(u32(pvd, 158), u32(pvd, 166), '');
+      return iso;
+    }
+
+    async walk(lbn, size, prefix) {
+      const d = await this.readAt(lbn * SECTOR, size);
+      if (d.length !== size) throw new RangeError('cut short');
+      for (let i = 0; i < size;) {
+        const n = d[i];
+        if (!n) { i = (Math.floor(i / SECTOR) + 1) * SECTOR; continue; }
+        const name = d.subarray(i + 33, i + 33 + d[i + 32]), at = u32(d, i + 2), length = u32(d, i + 10);
+        if (name.length !== 1 || name[0] > 1) {
+          const path = prefix + latin(name).split(';')[0];
+          this.records.set(path.toUpperCase(), lbn * SECTOR + i);
+          if (d[i + 25] & 2) {
+            this.folders.set(path.toUpperCase(), [at, length]);
+            await this.walk(at, length, path + '/');
+          } else this.files.set(path.toUpperCase(), [at, length]);
+        }
+        i += n;
+      }
+    }
+
+    has(path) { return this.files.has(path.toUpperCase()); }
+    position(path) { return this.files.get(path.toUpperCase())[0]; }
+    async read(path) {
+      const f = this.files.get(path.toUpperCase());
+      if (!f) throw new RangeError(path + ' is missing');
+      const d = await this.readAt(f[0] * SECTOR, f[1]);
+      if (d.length !== f[1]) throw new RangeError('cut short');
+      return d;
+    }
+  }
+
+  async function openIso(file, what) {
+    const magic = latin(await readBlob(file, 0, 4));
+    if (['CISO', 'ZISO', 'JISO', 'MCom', '\0PBP'].includes(magic)) throw new SetupError('compressed-iso', what);
+    let iso, id;
+    try {
+      iso = await Iso.open((p, n) => readBlob(file, p, n));
+      id = latin((await iso.read('UMD_DATA.BIN')).subarray(0, 10));
+    } catch (e) {
+      if (e instanceof RangeError) throw new SetupError('not-iso', what);
+      throw e;
+    }
+    if (id !== DISC_ID) throw new SetupError('wrong-game', what);
+    return iso;
+  }
+
+  const isElf = b => b[0] === 0x7F && latin(b.subarray(1, 4)) === 'ELF';
+  async function program(iso) { // the retail EBOOT.BIN is encrypted, BOOT.BIN is not
+    const eboot = await iso.read(SYSDIR + 'EBOOT.BIN');
+    return isElf(eboot) ? eboot : iso.read(SYSDIR + 'BOOT.BIN');
+  }
+  async function events(iso) {
+    const out = [];
+    for (const n of EVENTS) out.push(await iso.read(PACK + n));
+    return out;
+  }
+
+  /** The files a disc must have; a cut or incomplete image is found here, before any work. */
+  async function readGame(iso, size, what) {
+    try {
+      for (const [at, length] of iso.files.values()) if (length && at * SECTOR + length > size) throw new RangeError('cut short');
+      return [await events(iso), await program(iso)];
+    } catch (e) {
+      if (e instanceof RangeError) throw new SetupError('not-iso', what);
+      throw e;
+    }
+  }
+
+  // ---- code changes and patch.bin, see patchbin.py ----
+  const BASE = 0x8804000, TABLES = [0x89EE978, 0x89ED978, 0x89EC978, 0x89EB978];
+  const NAMES = 0x8A5CD3C, NAMES_END = NAMES + 3268;
+
+  function fnv(b, h = 0x811C9DC5) {
+    const v = view(b);
+    for (let i = 0; i + 4 <= b.length; i += 4) h = Math.imul(h ^ v.getUint32(i, true), 16777619);
+    return h >>> 0;
+  }
+
+  function loadProgram(elf) {
+    if (!isElf(elf)) throw new RangeError('not an ELF file');
+    const at = u32(elf, 28), count = view(elf).getUint16(44, true), segments = [];
+    let relocs = new Uint8Array();
+    for (let i = 0; i < count; i++) {
+      const [kind, off, addr, , size] = range(0, 5).map(k => u32(elf, at + 32 * i + 4 * k));
+      if (kind === 1) segments.push([BASE + addr, elf.slice(off, off + size)]);
+      else if (kind === 0x700000A0) relocs = elf.subarray(off, off + size);
+    }
+    const todo = [], views = segments.map(s => view(s[1])), r = view(relocs);
+    for (let i = 0; i + 8 <= relocs.length; i += 8) {
+      const offset = r.getUint32(i, true), info = r.getUint32(i + 4, true), v = views[info >> 8 & 255], b = segments[info >> 16 & 255];
+      if (!v || !b) throw new RangeError('relocation');
+      if (offset + 4 <= v.byteLength) todo.push([info & 255, v, offset, b[0], v.getUint32(offset, true)]);
+    }
+    todo.forEach(([kind, v, offset, base, op], i) => {
+      if (kind === 2) op += base;
+      else if (kind === 4) op = op & 0xFC000000 | op + (base >>> 2) & 0x03FFFFFF;
+      else if (kind === 5) { // HI16, needs the next LO16 (PPSSPP skips anything in between)
+        let j = i + 1;
+        while (j < todo.length && todo[j][0] !== 1 && todo[j][0] !== 6) j++;
+        if (j === todo.length) return;
+        const low = todo[j][4] << 16 >> 16;
+        op = op & 0xFFFF0000 | ((op & 0xFFFF) * 65536 + low + base + 0x8000) / 65536 & 0xFFFF;
+      } else if (kind === 1 || kind === 6) op = op & 0xFFFF0000 | op + base & 0xFFFF;
+      else return;
+      v.setUint32(offset, op >>> 0, true);
+    });
+    return segments;
+  }
+
+  function codeChanges(original, modded) {
+    const a = loadProgram(original), b = loadProgram(modded);
+    if (a.length !== b.length || a.some((s, i) => s[0] !== b[i][0] || s[1].length !== b[i][1].length)) throw new RangeError('layout');
+    const runs = [];
+    let h = 0x811C9DC5, last = null;
+    a.forEach(([base, old], k) => {
+      const neu = b[k][1], x = view(old), y = view(neu);
+      for (let i = 0; i + 4 <= old.length; i += 4) {
+        const v = y.getUint32(i, true), p = base + i;
+        if (x.getUint32(i, true) === v || TABLES.some(t => t <= p && p < t + 0x800)) continue;
+        const flag = p >= NAMES && p < NAMES_END ? 1 : 0;
+        if (!flag) h = fnv(old.subarray(i, i + 4), h);
+        if (last && last.p + 4 * last.words.length === p && last.flag === flag) last.words.push(v);
+        else runs.push(last = {p, flag, words: [v]});
+      }
+    });
+    return {hash: h, runs: runs.map(r => [r.p + r.flag, words(r.words)])};
+  }
+
+  const allRuns = (code, served) => [...code.runs, ...TABLES.map((t, x) => [t + 1, served[x].subarray(0, 0x800)])];
+  function pack(disc, code, served) {
+    const body = concat(allRuns(code, served).flatMap(([p, d]) => [words([p, d.length / 4]), d]));
+    return concat([words([0x31524D50, ...disc.map(d => fnv(d)), code.hash, body.length / 4]), body]);
+  }
+
+  function sameCode(a, b, code) {
+    const get = (program, p, n) => {
+      for (const [base, d] of program) if (base <= p && p < base + d.length) return d.subarray(p - base, p - base + n);
+      return new Uint8Array();
+    };
+    return code.runs.every(([p, d]) => p & 1 || same(get(a, p, d.length), get(b, p, d.length)));
+  }
+
+  // ---- a copy of the ISO with the music in it, see isopatch.py ----
+  function mergeProgram(original, modded, korean, code, served) {
+    const out = korean.slice(), at = u32(korean, 28), segments = [];
+    for (let i = 0; i < view(korean).getUint16(44, true); i++) {
+      const [kind, off, addr, , size] = range(0, 5).map(k => u32(korean, at + 32 * i + 4 * k));
+      if (kind === 1) segments.push([BASE + addr, off, size]);
+    }
+    const x = view(original), y = view(modded);
+    for (let i = 0; i + 4 <= original.length; i += 4) {
+      const v = y.getUint32(i, true);
+      if (x.getUint32(i, true) !== v) put32(out, i, v);
+    }
+    TABLES.forEach((t, k) => {
+      const [base, off] = segments.find(([b, , size]) => b <= t && t < b + size);
+      out.set(served[k].subarray(0, 0x800), off + t - base);
+    });
+    // The files differ in places the plugin never sees (relocations), so compare the loaded programs.
+    const want = loadProgram(korean), got = loadProgram(out);
+    for (const [p, d] of allRuns(code, served)) {
+      const [base, b] = want.find(([base, b]) => base <= p && p < base + b.length);
+      b.set(d, p - (p & 1) - base);
+    }
+    if (want.some(([, b], i) => !same(b, got[i][1]))) throw new RangeError('the patched program differs');
+    return out;
+  }
+
+  const sectors = n => Math.ceil(n / SECTOR);
+  function both(...values) { // each number in both byte orders
+    const b = new Uint8Array(8 * values.length), v = view(b);
+    values.forEach((n, i) => { v.setUint32(8 * i, n, true); v.setUint32(8 * i + 4, n); });
+    return b;
+  }
+  function padded(d, size) { const b = new Uint8Array(size); b.set(d); return b; }
+
+  /** Directory data `d` with the files in `placed` (name -> [sector, size]) updated or added. */
+  function rebuild(d, placed) {
+    const records = [];
+    for (let i = 0; i < d.length;) {
+      if (!d[i]) { i = (Math.floor(i / SECTOR) + 1) * SECTOR; continue; }
+      records.push(d.slice(i, i + d[i]));
+      i += d[i];
+    }
+    if (records.slice(2).some(r => r[25] & 2)) throw new RangeError('unexpected folder');
+    // Other tools may write the names in upper case or with a version, as in BGM43.AT3;1.
+    const nameOf = r => latin(r.subarray(33, 33 + r[32])), key = n => n.toUpperCase().split(';')[0];
+    const files = new Map(records.slice(2).map(r => [key(nameOf(r)), r])), like = records[2];
+    const version = nameOf(like).endsWith(';1') ? ';1' : '';
+    for (const [added, extent] of placed) {
+      const old = files.get(key(added)), r = old || like, name = old ? nameOf(old) : added + version, gap = (name.length + 1) % 2;
+      const n = concat([r.subarray(0, 2), both(...extent), r.subarray(18, 32), [name.length], [...name].map(c => c.charCodeAt(0)),
+        new Uint8Array(gap), r.subarray(33 + r[32] + (r[32] + 1) % 2)]);
+      n[0] = n.length;
+      files.set(key(added), n);
+    }
+    const out = [];
+    let at = 0;
+    const add = b => { out.push(b); at += b.length; };
+    for (const r of [...records.slice(0, 2), ...[...files.values()].sort((a, b) => nameOf(a) < nameOf(b) ? -1 : 1)]) {
+      if (at % SECTOR + r.length > SECTOR) add(new Uint8Array(SECTOR - at % SECTOR));
+      add(r);
+    }
+    add(new Uint8Array(sectors(at) * SECTOR - at));
+    return concat(out);
+  }
+
+  /** [[offset, bytes]] that put `files` into an image of `size` bytes. Data that does not fit its old place goes to
+   *  the end; nothing else moves, because the game reads its movies from fixed sectors. */
+  async function isoChanges(iso, size, files) {
+    const pvd = await iso.readAt(16 * SECTOR, SECTOR), out = [], folders = new Map();
+    let end = Math.max(sectors(size), u32(pvd, 80));
+    const place = (data, [lbn, old]) => {
+      let room = sectors(old);
+      if (sectors(data.length) > room) { lbn = end; room = sectors(data.length); end += room; }
+      out.push([lbn * SECTOR, padded(data, room * SECTOR)]);
+      return [lbn, data.length];
+    };
+    for (const [path, data] of files) {
+      const cut = path.lastIndexOf('/'), folder = path.slice(0, cut).toUpperCase();
+      if (!folders.has(folder)) folders.set(folder, new Map());
+      folders.get(folder).set(path.slice(cut + 1), place(data, iso.files.get(path.toUpperCase()) || [0, 0]));
+    }
+    for (const [folder, placed] of folders) {
+      const full = n => `${folder}/${n.toUpperCase()}`;
+      if ([...placed.keys()].every(n => iso.has(full(n)))) {
+        for (const [n, extent] of placed) out.push([iso.records.get(full(n)) + 2, both(...extent)]);
+        continue;
+      }
+      const old = iso.folders.get(folder), d = rebuild(await iso.readAt(old[0] * SECTOR, old[1]), placed);
+      const lbn = sectors(d.length) > sectors(old[1]) ? end : old[0];
+      d.set(both(lbn, d.length), 2);
+      place(d, old);
+      out.push([iso.records.get(folder) + 2, both(lbn, d.length)]);
+      for (const [field, little] of [[140, true], [144, true], [148, false], [152, false]]) {
+        const table = view(pvd).getUint32(field, little);
+        if (!table) continue;
+        const t = await iso.readAt(table * SECTOR, u32(pvd, 132));
+        for (let i = 0; i < t.length; i += 8 + t[i] + t[i] % 2) {
+          if (view(t).getUint32(i + 2, little) === old[0]) out.push([table * SECTOR + i + 2, both(lbn).subarray(little ? 0 : 4, little ? 4 : 8)]);
+        }
+      }
+    }
+    out.push([16 * SECTOR + 80, both(end)]);
+    return out.sort((a, b) => a[0] - b[0]);
+  }
+
+  /** A Blob of `file` with the changes in it. The unchanged parts stay on the disk until the Blob is saved. */
+  function overlay(file, changes) {
+    const parts = [];
+    let at = 0;
+    for (const [offset, data] of changes) {
+      if (offset < at) throw new RangeError('overlapping changes');
+      if (at < file.size) parts.push(file.slice(at, Math.min(offset, file.size)));
+      if (offset > Math.max(at, file.size)) parts.push(new Uint8Array(offset - Math.max(at, file.size)));
+      parts.push(data);
+      at = offset + data.length;
+    }
+    if (at < file.size) parts.push(file.slice(at));
+    return new Blob(parts, {type: 'application/octet-stream'});
+  }
+
+  // ---- event scripts, see evmerge.py ----
+  const PTR = new Set([0xFF54, 0xFF55, 0xFF22, 0xFF26, 0xFF2C, 0xFF2F, 0xFF30, 0xFF3A, 0xFF3B, 0xFF3E, 0xFF3F, 0xFF44, 0xFF45, 0xFF47,
+    0xFF58, 0xFF59, 0xFF5A, 0xFF87]);
+  const COPIES = {'0,219': [3, 12], '0,220': [0, 199]}; // spare blocks -> the scene they are a copy of
+  const SLOT = 0x800;
+  const fail = text => { throw new SetupError('translation', text); };
+
+  const table = d => range(0, 256).map(i => [u32(d, 8 * i), u32(d, 8 * i + 4)]).filter(e => e[1]);
+  const isCmd = (b, p) => p % 4 === 0 && p > 0x200 && p < b.length - 3 && b[p] === 0xFF && b[p + 1] >= 0x21 && b[p + 1] <= 0x90;
+
+  function codeStart(a) {
+    const c = u32(a, 0x60);
+    if (isCmd(a, c)) return c;
+    let lim = a.length;
+    for (let j = 0x34; j < a.length - 3 && j < lim; j += 4) {
+      const p = u32(a, j);
+      if (p > j && isCmd(a, p)) lim = Math.min(lim, p);
+    }
+    return lim < a.length ? lim : null;
+  }
+
+  function startsText(b, p) {
+    while (p < b.length - 2 && (u16(b, p) === 0 || u16(b, p) === 0x8140)) p += 2;
+    return u16(b, p) < 0xFF21;
+  }
+  const isTextOrCmd = (b, p) => p % 4 === 0 && p > 0x400 && p < b.length - 3 && b[p] === 0xFF;
+
+  /** Follow the control flow of two versions of one script side by side. */
+  class Walk {
+    constructor(a, b) {
+      this.edits = [];           // [kind, offset in a, dword, offset in b]
+      this.map = new Map();      // command offset in a -> offset in b
+      this.sites = new Map();    // pointer field in a -> [field in b, target a, target b]
+      this.bad = [];
+      this.inserted = new Set();
+      this.lim = codeStart(a);
+      const lb = codeStart(b), todo = [];
+      if (this.lim === null || lb === null) {
+        if (this.lim !== lb) this.bad.push('code start');
+        return;
+      }
+      if (u32(a, 0x60) === this.lim) {
+        this.sites.set(0x60, [0x60, this.lim, lb]);
+        todo.push([this.lim, lb]);
+      }
+      for (let j = 0x34; j < Math.min(this.lim, lb); j += 4) {
+        const p = u32(a, j), q = u32(b, j);
+        if (isCmd(a, p) && isCmd(b, q) && p >= this.lim && q >= lb) {
+          this.sites.set(j, [j, p, q]);
+          todo.push([p, q]);
+        }
+      }
+      while (todo.length) this.run(a, b, ...todo.pop(), todo);
+    }
+
+    pointer(a, b, p, q, todo) {
+      const s = u32(a, p), t = u32(b, q);
+      if (s % 4 === 0 && t % 4 === 0 && s > 0x200 && s < a.length - 3 && t > 0x200 && t < b.length - 3) {
+        this.sites.set(p, [q, s, t]);
+        todo.push([s, t]);
+      } else if (s !== t) this.bad.push('pointer ' + p.toString(16));
+    }
+
+    run(a, b, p, q, todo) {
+      let first = true;
+      while (p + 4 <= a.length && q + 4 <= b.length) {
+        const x = u16(a, p), y = u16(b, q);
+        if (first && (x < 0xFF22 || y < 0xFF22)) return; // message text
+        if (x >= 0xFF00 && x < 0xFF21 && y >= 0xFF00 && y < 0xFF21) return;
+        first = false;
+        if (x < 0xFF00 && y < 0xFF00 && p + 6 <= a.length && u16(a, p + 4) > 0xFF00 && u16(a, p + 4) < 0xFF21)
+          return; // a message that starts without its own marker
+        const da = u32(a, p), db = u32(b, q), differ = da !== db;
+        if (differ) {
+          if (db === 0 && x >= 0xFF21) { q += 4; continue; } // alignment padding
+          if (da === 0 && y >= 0xFF21) { if (!this.map.has(p)) this.map.set(p, q); p += 4; continue; }
+          if (y === 0xFF80 && x !== 0xFF80) {
+            if (!this.inserted.has(q)) { this.inserted.add(q); this.edits.push(['ins', p, db, q]); }
+            q += 4; continue;
+          }
+          if (x === 0xFF80 && y !== 0xFF80) {
+            if (!this.map.has(p)) { this.map.set(p, q); this.edits.push(['del', p, da, q]); }
+            p += 4; continue;
+          }
+        }
+        if (this.map.has(p)) {
+          if (this.map.get(p) !== q) this.bad.push('two targets ' + p.toString(16));
+          return;
+        }
+        this.map.set(p, q);
+        if (differ) {
+          if (x === y && (x === 0xFF80 || x === 0xFF2B)) this.edits.push(['set', p, db, q]);
+          else if (x < 0xFF00 && y < 0xFF00 && isTextOrCmd(a, da) && isTextOrCmd(b, db)) this.pointer(a, b, p, q, todo);
+          else { this.bad.push('differs ' + p.toString(16)); return; }
+        }
+        if (x === 0xFF21) return;
+        if (x === 0xFF2D && (startsText(a, p + 4) || startsText(b, q + 4))) return;
+        if (PTR.has(x) && p + 8 <= a.length && q + 8 <= b.length) {
+          this.map.set(p + 4, q + 4);
+          this.pointer(a, b, p + 4, q + 4, todo);
+          p += 8; q += 8;
+        } else { p += 4; q += 4; }
+      }
+    }
+  }
+
+  function headerEdits(o, m, w) {
+    const out = [];
+    for (let j = 0; j < (w.lim || 0x400); j += 2) {
+      if ((o[j] !== m[j] || o[j + 1] !== m[j + 1]) && !w.sites.has(j & ~3)) {
+        if (j >= 0x34) fail('unexpected data change');
+        out.push([j, m[j], m[j + 1]]);
+      }
+    }
+    return out;
+  }
+
+  /** o = retail block, m = block with PSX music, k = translated block. */
+  function mergeBlock(o, m, k, name) {
+    if (same(o, m)) return k;
+    const wm = new Walk(o, m), wk = new Walk(o, k);
+    if (wm.bad.length || wk.bad.length || wk.edits.length) fail(`${name}: ${[...wm.bad, ...wk.bad, ...wk.edits][0]}`);
+    const out = k.slice();
+    for (const [j, x, y] of headerEdits(o, m, wm)) {
+      if (k[j] !== o[j] || k[j + 1] !== o[j + 1]) fail(name + ': header');
+      out[j] = x; out[j + 1] = y;
+    }
+    const ins = new Map(), dele = new Set();
+    for (const [kind, p, dw, q] of wm.edits) {
+      const at = wk.map.get(p);
+      if (at === undefined) fail(name + ': lost position');
+      if (kind === 'set') put32(out, at, dw);
+      else if (kind === 'del') dele.add(at);
+      else ins.set(at, [...(ins.get(at) || []), [q, dw]]);
+    }
+    if (!ins.size && !dele.size) return out;
+    const moved = (off, skip) => {
+      let d = 0;
+      for (const [at, v] of ins) if (at < off) d += 4 * v.length;
+      for (const at of dele) if (at < off) d -= 4;
+      if (ins.has(off)) d += 4 * (skip === undefined ? ins.get(off).length : skip);
+      return off + d;
+    };
+    const grown = new Uint8Array(out.length + 4 * [...ins.values()].flat().length);
+    let n = 0;
+    for (let off = 0; off < out.length; off += 4) {
+      for (const [, dw] of (ins.get(off) || []).sort((a, b) => a[0] - b[0])) { put32(grown, n, dw); n += 4; }
+      if (!dele.has(off)) { grown.set(out.subarray(off, off + 4), n); n += Math.min(4, out.length - off); }
+    }
+    const known = new Map();
+    for (const [site, [ks, , t]] of wk.sites) {
+      let skip; // a jump to an insertion point may or may not include the new command
+      if (ins.has(t)) {
+        if (!wm.sites.has(site)) fail(name + ': lost pointer');
+        skip = ins.get(t).filter(([q]) => q < wm.sites.get(site)[2]).length;
+      }
+      known.set(ks, moved(t, skip));
+    }
+    const lo = Math.min(...ins.keys(), ...dele);
+    let end = k.length;
+    while (end && !k[end - 1]) end--;
+    for (let ks = 0x34; ks < end - 3; ks += 4) {
+      if (known.has(ks)) continue;
+      const t = u32(k, ks);
+      if (lo < t && t < end && t % 4 === 0 && k[t] === 0xFF && k[t + 1] >= 0x05 && k[ks - 4] === 0xFF && PTR.has(u16(k, ks - 4)))
+        known.set(ks, moved(t));
+    }
+    for (const [ks, t] of known) put32(grown, moved(ks), t);
+    if (grown.subarray(k.length, n).some(x => x)) fail(name + ': no room left');
+    const res = new Uint8Array(k.length);
+    res.set(grown.subarray(0, Math.min(n, k.length)));
+    return res;
+  }
+
+  function textLength(b, p) {
+    let n = p;
+    while (n < b.length - 1 && u16(b, n) !== 0xFF01 && u16(b, n) !== 0xFF04 && n - p < 0x1000) n += 2;
+    return n - p + 2;
+  }
+
+  /** The merged script must play exactly like the mod's and keep every translated message. */
+  function checkBlock(m, r, k, name) {
+    const w = new Walk(m, r), v = new Walk(k, r);
+    if (w.edits.length || w.bad.length || v.bad.length || headerEdits(m, r, w).length) fail(name + ': check');
+    for (const [, s, t] of v.sites.values()) {
+      if (isCmd(k, s) && u16(k, s) !== 0xFF21) continue;
+      const n = textLength(k, s);
+      if (range(s, s + n, 2).some(j => j + 2 <= k.length && u16(k, j) >= 0xFF22 && u16(k, j) <= 0xFF90)) continue; // commands
+      if (!same(k.subarray(s, s + n), r.subarray(t, t + n))) fail(name + ': message');
+    }
+  }
+
+  function merge(orig, mod, ko) {
+    const [O, M, K] = [orig, mod, ko].map(set => set.map(d => table(d).map(([a, b]) => d.subarray(a, b))));
+    let scenes = 0;
+    const files = O.map((blocks, x) => {
+      if (blocks.length !== M[x].length || blocks.length !== K[x].length) fail('block count');
+      const res = blocks.map((_, i) => {
+        const [sx, si] = COPIES[[x, i]] || [x, i], name = `E${x}.${i}`, r = mergeBlock(O[sx][si], M[x][i], K[sx][si], name);
+        if (!same(O[sx][si], M[x][i])) { scenes++; checkBlock(M[x][i], r, K[sx][si], name); }
+        return r;
+      });
+      const head = new Uint8Array(SLOT);
+      let at = SLOT;
+      res.forEach((r, i) => { put32(head, 8 * i, at); put32(head, 8 * i + 4, at += r.length); });
+      return concat([head, ...res, ko[x].subarray(table(ko[x]).pop()[1])]);
+    });
+    return {files, scenes};
+  }
+
+  // ---- everything together ----
+  async function openMod(file, originalFile) {
+    const magic = u32(concat([await readBlob(file, 0, 4), new Uint8Array(4)]), 0);
+    let delta = plain(file);
+    if (magic === 0x04034B50) delta = await largestDelta(file);
+    else if (magic !== 0x00C4C3D6) { // an ISO that is already patched
+      try { return await openIso(file, 'mod'); }
+      catch (e) { throw e instanceof SetupError ? new SetupError('not-mod') : e; }
+    }
+    const patched = await PatchedFile.open(delta, originalFile);
+    const iso = await Iso.open((p, n) => patched.readAt(p, n));
+    iso.close = () => delta.close();
+    return iso;
+  }
+
+  async function readMod(file, originalFile, progress) {
+    const wanted = [SYSDIR + 'EBOOT.BIN', ...EVENTS.map(n => PACK + n), ...MUSIC.map(n => SDATA + n)], data = new Map();
+    try {
+      const mod = await openMod(file, originalFile);
+      if (wanted.some(p => !mod.has(p))) throw new SetupError('not-mod');
+      for (const p of [...wanted].sort((a, b) => mod.position(a) - mod.position(b))) {
+        data.set(p, await mod.read(p));
+        progress(data.size / wanted.length);
+      }
+      if (mod.close) mod.close();
+    } catch (e) {
+      if (e instanceof RangeError) throw new SetupError('mod-damaged', e.message);
+      throw e;
+    }
+    const digest = sha1(concat(wanted.map(p => sha1(data.get(p)))));
+    if ([...digest].map(b => b.toString(16).padStart(2, '0')).join('') !== TESTED_MOD) throw new SetupError('untested-mod');
+    return data;
+  }
+
+  async function prepare({original, mod, korean, progress = () => {}}, finish) {
+    const jp = await openIso(original, 'original'), ko = await openIso(korean, 'korean');
+    if (ko.has(SDATA + MUSIC[MUSIC.length - 1])) throw new SetupError('has-music');
+    const [jpEvents, jpProgram] = await readGame(jp, original.size, 'original');
+    const [disc, koProgram] = await readGame(ko, korean.size, 'korean');
+    if (disc.every((d, x) => same(d, jpEvents[x]))) throw new SetupError('not-korean');
+    const data = await readMod(mod, original, progress);
+    let code;
+    try { code = codeChanges(jpProgram, data.get(SYSDIR + 'EBOOT.BIN')); }
+    catch (e) { throw e instanceof RangeError ? new SetupError('untested-mod') : e; }
+    try {
+      if (!sameCode(loadProgram(jpProgram), loadProgram(koProgram), code)) fail('program code differs');
+      const {files: served, scenes} = merge(jpEvents, EVENTS.map(n => data.get(PACK + n)), disc);
+      return {...await finish({ko, disc, data, jpProgram, koProgram, code, served}), scenes};
+    } catch (e) {
+      if (e instanceof RangeError) fail(e.message);
+      throw e;
+    }
+  }
+
+  /** The plugin's data. Inputs are Blobs; returns {files: Map(path below psxmusic/ -> bytes), scenes}. */
+  const build = input => prepare(input, ({disc, data, code, served}) => {
+    const files = new Map(MUSIC.map(n => ['data/' + n, data.get(SDATA + n)]));
+    EVENTS.forEach((n, x) => files.set('ko/' + n, served[x]));
+    files.set('ko/patch.bin', pack(disc, code, served));
+    return {files};
+  });
+
+  /** The Korean ISO with the music in it; returns {iso: Blob, scenes}. */
+  const buildIso = input => prepare(input, async ({ko, data, jpProgram, koProgram, code, served}) => {
+    const eboot = SYSDIR + 'EBOOT.BIN', files = new Map([[eboot, mergeProgram(jpProgram, data.get(eboot), koProgram, code, served)]]);
+    EVENTS.forEach((n, x) => files.set(PACK + n, served[x]));
+    for (const n of MUSIC) files.set(SDATA + n, data.get(SDATA + n));
+    return {iso: overlay(input.korean, await isoChanges(ko, input.korean.size, files))};
+  });
+
+  // ---- ZIP output (stored) ----
+  const CRC = Uint32Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xEDB88320 : n >>> 1; return n; });
+  function crc32(b) {
+    let c = -1;
+    for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ c >>> 8;
+    return ~c >>> 0;
+  }
+  function zip(files) {
+    const parts = [], dir = [], text = new TextEncoder();
+    let at = 0;
+    for (const [path, data] of files) {
+      const name = text.encode(path), fields = new Uint8Array(26), v = view(fields);
+      v.setUint16(0, 20, true); v.setUint16(2, 0x800, true); v.setUint16(8, 0x21, true); // version, UTF-8, 1980-01-01
+      v.setUint32(10, crc32(data), true); v.setUint32(14, data.length, true); v.setUint32(18, data.length, true);
+      v.setUint16(22, name.length, true);
+      const tail = new Uint8Array(14);
+      put32(tail, 10, at);
+      parts.push(words([0x04034B50]), fields, name, data);
+      dir.push(words([0x02014B50]), new Uint8Array([20, 0]), fields, tail.subarray(0, 14), name);
+      at += 30 + name.length + data.length;
+    }
+    const size = dir.reduce((n, p) => n + p.length, 0), end = new Uint8Array(22), v = view(end);
+    v.setUint32(0, 0x06054B50, true); v.setUint16(8, files.size, true); v.setUint16(10, files.size, true);
+    v.setUint32(12, size, true); v.setUint32(16, at, true);
+    return new Blob([...parts, ...dir, end], {type: 'application/zip'});
+  }
+
+  return {build, buildIso, zip, SetupError, parts: {Iso, isoChanges, overlay, codeChanges, mergeProgram}}; // parts: for the tests
+})();
+if (typeof module !== 'undefined') module.exports = PsxMusic;
+</script>
+<script>
+'use strict';
+const PLUGIN = {"plugin.ini": "W29wdGlvbnNdCnR5cGUgPSBwcngKZmlsZW5hbWUgPSBwc3htdXNpYy5wcngKbmFtZSA9IFBTWCBNdXNpYwp2ZXJzaW9uID0gMQoKW2dhbWVzXQpVTEpNMDU0MjIgPSB0cnVlCg==", "psxmusic.prx": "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"}; // file name -> base64
+const $ = id => document.getElementById(id), chosen = {};
+const NAMES = {korean: '한글판 ISO', original: '일본판 원본 ISO', mod: '음악 모드'};
+const WHAT = {original: '원본 ISO', korean: '한글판 ISO'};
+const ERRORS = {
+  'compressed-iso': w => `${w}가 압축된 형식(CSO, PBP 등)입니다. ISO로 바꾼 뒤 다시 시도해 주세요.`,
+  'wrong-game': w => `${w}가 맞지 않습니다. PSP 일본판 페르소나 1(ULJM-05422)과 그 한국어판만 지원합니다.`,
+  'not-korean': () => '한글판 ISO 자리에 패치하지 않은 원본 ISO를 골랐습니다. 한국어 패치를 적용한 ISO를 골라 주세요.',
+  'has-music': () => '이미 음악이 들어간 ISO입니다. 음악을 넣기 전의 한글판 ISO를 골라 주세요.',
+  'not-iso': w => `${w}를 읽을 수 없습니다. 맞는 파일인지, 손상되지 않았는지 확인해 주세요.`,
+  'mod-damaged': () => '음악 모드 파일이 손상되었습니다. 다시 내려받아 주세요.',
+  'not-mod': () => '음악 모드 파일이 아닙니다. Japan Version 2.3++ BUGFIX를 내려받았는지 확인해 주세요.',
+  'mod-mismatch': () => '음악 모드와 원본 ISO가 맞지 않습니다. 수정하지 않은 일본판 원본 ISO인지, 모드가 Japan Version 2.3++ BUGFIX인지 확인해 주세요.',
+  'untested-mod': () => '지원하는 버전의 음악 모드가 아닙니다. Japan Version 2.3++ BUGFIX를 받아 주세요.',
+  'translation': () => '이 한글판 ISO에는 음악 모드를 맞출 수 없습니다. 지원하지 않는 버전일 수 있습니다.',
+};
+function status(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
+function refresh(busy) {
+  for (const id of ['download', 'iso']) $(id).disabled = busy || !chosen.korean || !chosen.original || !chosen.mod;
+  document.getElementsByName('way').forEach(i => { i.disabled = !!busy; });
+  const names = Object.entries(NAMES).filter(([id]) => !chosen[id]).map(e => e[1]);
+  $('missing').hidden = !names.length || !document.querySelector('[name=way]:checked');
+  $('missing').textContent = `1번에서 아직 넣지 않은 파일이 있습니다: ${names.join(', ')}`;
+  document.querySelectorAll('.file input').forEach(i => { i.disabled = !!busy; i.closest('.file').classList.toggle('busy', !!busy); });
+  $('bar').hidden = !busy;
+}
+function choose(id, file) {
+  if (file) chosen[id] = file; else delete chosen[id];
+  const box = $(id).closest('.file');
+  box.classList.toggle('set', !!file);
+  box.querySelector('.name').textContent = file ? '✓ ' + file.name : '여기로 끌어다 놓거나 눌러서 고르세요.';
+  box.querySelector('.pick').textContent = file ? '다시 선택' : '파일 선택';
+  status('');
+  refresh(false);
+}
+for (const id of ['korean', 'original', 'mod']) {
+  choose(id);
+  const box = $(id).closest('.file');
+  $(id).addEventListener('change', e => choose(id, e.target.files[0]));
+  box.addEventListener('dragover', () => $(id).disabled || box.classList.add('over'));
+  for (const e of ['dragleave', 'drop']) box.addEventListener(e, () => box.classList.remove('over'));
+  box.addEventListener('drop', e => { if (!$(id).disabled && e.dataTransfer.files[0]) choose(id, e.dataTransfer.files[0]); });
+}
+for (const way of document.getElementsByName('way')) way.addEventListener('change', () => {
+  for (const id of ['plugin', 'iso']) $('panel-' + id).hidden = id !== way.value;
+  status('');
+  refresh(false);
+});
+// A file dropped beside the boxes must not replace the page.
+for (const e of ['dragover', 'drop']) addEventListener(e, ev => ev.preventDefault());
+
+function input() {
+  status('음악 모드를 읽는 중입니다...');
+  return {...chosen, progress: x => {
+    $('bar').value = x;
+    if (x === 1) status('한글판에 맞추는 중입니다...');
+  }};
+}
+async function makeFiles() {
+  const {files} = await PsxMusic.build(input());
+  for (const [name, data] of Object.entries(PLUGIN)) files.set(name, Uint8Array.from(atob(data), c => c.charCodeAt(0)));
+  return files;
+}
+
+function download(blob, name) {
+  const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 600000);
+}
+
+async function run(action, failed = 'ZIP을 만들지 못했습니다.') {
+  refresh(true);
+  $('bar').value = 0;
+  try { status(await action()); }
+  catch (e) {
+    if (e instanceof PsxMusic.SetupError) status(failed + ' ' + ERRORS[e.code](WHAT[e.detail]), true);
+    else if (e.name === 'NotReadableError' || e.name === 'NotFoundError') status('파일을 읽을 수 없습니다. 파일을 다시 골라 주세요.', true);
+    else if (e.name === 'QuotaExceededError') status('저장 공간이 부족합니다.', true);
+    else { console.error(e); status('예상하지 못한 문제가 생겼습니다: ' + e.message, true); }
+  }
+  refresh(false);
+}
+$('download').addEventListener('click', () => run(async () => {
+  const files = await makeFiles();
+  download(PsxMusic.zip(new Map([...files].map(([p, d]) => ['psxmusic/' + p, d]))), 'persona-psx-music.zip');
+  return 'ZIP을 만들었습니다. 위에 적힌 순서대로 넣어 주세요.';
+}));
+$('iso').addEventListener('click', () => run(async () => {
+  const {iso} = await PsxMusic.buildIso(input());
+  download(iso, chosen.korean.name.replace(/\.iso$/i, '') + '-PSX-Music.iso');
+  return '새 ISO를 저장하고 있습니다. 브라우저의 다운로드가 끝날 때까지 이 창을 닫지 마세요.\n끝나면 새 ISO로 게임을 켜고, 게임 안에서 저장한 데이터로 이어서 해 주세요.';
+}, 'ISO를 만들지 못했습니다.'));
+// Firefox keeps the choice when the page is reloaded.
+document.querySelector('[name=way]:checked')?.dispatchEvent(new Event('change'));
+refresh(false);
+</script>
+</body>
+</html>
