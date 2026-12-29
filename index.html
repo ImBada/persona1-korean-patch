@@ -89,8 +89,18 @@ li.on a::after{background:#ffd21e}li a:focus-visible{outline:2px solid #ffd21e;o
 .how li{counter-increment:n;position:relative;padding:.7em 0 .7em 2em;border:0;background:none;line-height:1.55;word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere;animation:none}
 .how li+li{border-top:1px solid #3f3f3f}
 .how li::before{content:counter(n);position:absolute;left:.1em;color:#ffc71e;font-size:1.25em;line-height:1.24}
-.how b{color:#ffc71e;font-weight:inherit}.how em{font-style:normal;color:#ff8f6b}
-.how p{margin:.25em 0 0;display:flex;flex-wrap:wrap;gap:0 1em}.how p b{min-width:6.6em}
+.how b{color:#ffc71e;font-weight:inherit}
+.slot{position:relative;display:flex;align-items:center;gap:0 1em;margin-top:.5em;padding:.4em .5em .4em .8em;border:2px dashed #6b6b6b;background:#1c1c1c}
+.slot b{flex:none;width:4.4em}.slot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a5a5a5}
+.slot span::before{content:"끌어다 놓거나 눌러서 고르기"}.slot i{flex:none;padding:.15em .8em;background:#4a4a4a;font-style:normal}.slot i::before{content:"파일 선택"}
+.slot.set{border-style:solid}.slot.set span{color:#fff}.slot.set span::before{content:none}.slot.set i::before{content:"다시 선택"}
+.slot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.slot input::file-selector-button{cursor:pointer}
+.slot:has(.on){border-color:#ffae21}.slot:has(.on) i{background:#c68718}.slot:has(:focus-visible){outline:2px solid #ffd21e;outline-offset:2px}
+#make{display:block;width:100%;margin-top:.5em;padding:.45em;border:2px solid #6b6b6b;background:linear-gradient(90deg,#c68718 var(--p,0%),#3a3a3a var(--p,0%));color:#fff;font:inherit;cursor:pointer}
+#make.on{border-color:#ffae21}#make.ready{--p:100%}#make:focus-visible{outline:2px solid #ffd21e;outline-offset:2px}
+#status{margin:.45em 0 0;color:#a5a5a5;font-size:.88em}#status.bad{color:#ff8f6b}
+.busy .slot{opacity:.6;pointer-events:none}.busy #make{cursor:default}
+details{margin-top:8px;color:#a5a5a5;font-size:calc(var(--z)*1px + 13px);line-height:1.55;word-break:keep-all}summary{cursor:pointer;width:max-content}details p{margin:.3em 0 0}details a{color:#ffc71e}
 dt{color:#ffc71e}dd{margin:0;overflow-wrap:anywhere}
 /* 소지금과 시간 자리의 띠 */
 .iso{flex:0 0 100%;margin:0;display:grid;justify-items:end;gap:10px}
@@ -104,14 +114,14 @@ dt{color:#ffc71e}dd{margin:0;overflow-wrap:anywhere}
 .credit .ai{margin-top:calc(var(--z)*7px);font-size:15px;color:#c9c9c9;text-shadow:0 0 4px #000,0 0 4px #000}.ai span{display:inline-block}
 /* 크레딧을 왼쪽 아래 빈 자리에 두어 FHD에서 세로 스크롤이 생기지 않게 */
 @media(min-width:1000px){.credit{position:absolute;left:calc(var(--z)*12px + 16px);bottom:calc(var(--z)*9px);padding:0;text-align:left}.credit h2::before{margin-left:0}.credit .ai{margin-top:calc(var(--z)*4px)}.credit .ai span{display:block}}
-@media(min-width:1000px) and (max-height:660px){.cols{row-gap:14px;padding-bottom:10px}.how li{padding:.45em 0 .45em 2em}.iso{gap:6px}.iso div{padding-top:8px}}
+@media(min-width:1000px) and (max-height:660px){.cols{row-gap:14px;padding-bottom:10px}.how li{padding:.45em 0 .45em 2em}.iso{gap:6px}.iso div{padding-top:8px}.slot{margin-top:.3em;padding-block:.2em}#make{margin-top:.3em;padding:.25em}#status{margin-top:.3em}details{margin-top:4px}}
 @media(max-width:700px){
 .bar{font-size:18px;min-height:44px}.title .bar{margin-left:16px;padding:6px 14px 6px 38px}.key{font-size:16px}.key i{width:26px;height:26px}
 .menu .bar{padding-right:122px;gap:8px;font-size:17px;letter-spacing:0}.menu .bar img{display:none}.menu .key{padding-left:8px}.menu .key span{display:none}
 .cl{left:calc(var(--u)*-86)}.cr{right:calc(var(--u)*-98)}.hl{left:-18vw}.hr{right:-24vw}
 .pl{left:calc(var(--u)*-250)}.pd{top:calc(51% - var(--u)*62)}
 .cols{padding-top:52px}
-.how{flex-basis:100%;margin:0 12px}.how ol{padding:4px 14px;font-size:17px}.iso div{padding:12px 16px 5px}.iso .h{font-size:14px}
+.how{flex-basis:100%;margin:0 12px}.how ol{padding:4px 14px;font-size:17px}.slot:not(.set) span::before{content:none}.iso div{padding:12px 16px 5px}.iso .h{font-size:14px}
 }
 @media(max-width:350px){.title .key{display:none}.menu .bar{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -143,28 +153,65 @@ dt{color:#ffc71e}dd{margin:0;overflow-wrap:anywhere}
 <div class="cols">
 <ul>
 <li class="on"><a data-tip="패치를 내려받습니다" href="https://github.com/ImBada/persona1-korean-patch/releases/latest/download/Persona-KO.xdelta">패치 파일 받기</a></li>
-<li><a data-tip="적용 프로그램을 받습니다" href="https://github.com/marco-calautti/DeltaPatcher/releases/latest" target="_blank" rel="noopener">Delta Patcher 받기</a></li>
 </ul>
 <div class="how">
 <h2>설치 방법</h2>
 <ol>
-<li>패치 파일과 Delta Patcher를 받습니다. Delta Patcher는 사용하는 운영체제에 맞는 파일을 받아 압축을 풉니다.</li>
-<li>원본 ISO를 복사해 따로 보관합니다. <em>패치하면 선택한 ISO 파일이 한국어판으로 바뀝니다.</em></li>
-<li>Delta Patcher를 실행하고 두 파일을 선택합니다.
-<p><b>Original file</b> 원본 ISO</p><p><b>XDelta patch</b> Persona-KO.xdelta</p></li>
-<li><b>Apply patch</b>를 누릅니다. “Patch successfully applied!”가 나오면 완료입니다. 선택했던 ISO로 게임을 실행합니다.</li>
+<li>패치 파일을 받습니다.</li>
+<li>원본 ISO와 받은 패치 파일을 넣습니다.
+<div class="slot"><b>원본 ISO</b><span></span><i></i><input type="file" id="f-iso" aria-label="원본 ISO" data-tip="원본 ISO를 고릅니다"></div>
+<div class="slot"><b>패치 파일</b><span></span><i></i><input type="file" id="f-patch" aria-label="패치 파일" data-tip="받은 패치 파일을 고릅니다"></div></li>
+<li>한국어판 ISO를 만듭니다. 원본 ISO는 바뀌지 않습니다.
+<button type="button" id="make" data-tip="한국어판 ISO를 만듭니다">한국어판 만들기</button>
+<p id="status" role="status">고른 파일은 이 컴퓨터 안에서만 처리합니다.</p></li>
 </ol>
+<details><summary>Delta Patcher로 적용하기</summary>
+<p>원본 ISO를 복사해 둔 뒤 <a href="https://github.com/marco-calautti/DeltaPatcher/releases/latest" target="_blank" rel="noopener">Delta Patcher</a>를 실행합니다. Original file에 원본 ISO, XDelta patch에 패치 파일을 고르고 Apply patch를 누르면 고른 ISO가 한국어판으로 바뀝니다.</p></details>
 </div>
 <dl class="iso"><div><dt>원본 ISO</dt><dd>일본판 ULJM-05422 v1.02</dd></div><div><dt>MD5</dt><dd class="h">a7abd287cb1a46deef5fdbb3f961aa01</dd></div></dl>
 </div>
 <div class="credit"><h2>한국어 번역</h2><p>임바다</p><p>최준혁</p><p class="ai">작업 과정에 일부 생성형 AI를 사용하였습니다. <span>모든 번역과 리소스는 사람이 여러 번 검수를 거쳤습니다.</span></p></div>
 </section>
+<script src="patch.js"></script>
 <script>
 {
+// 한국어판 만들기: 파일은 브라우저 안에서만 읽고 쓴다
+const $=id=>document.getElementById(id), how=document.querySelector('.how'), picked={}, KO='Persona-KO.iso';
+const say=(text,bad)=>{$('status').textContent=text;$('status').classList.toggle('bad',!!bad)};
+const WRONG={
+  iso:'원본 ISO가 맞지 않습니다. 일본판 ULJM-05422 v1.02의 패치하지 않은 ISO인지 아래 MD5로 확인해 주세요.',
+  patch:'패치 파일이 맞지 않거나 손상되었습니다. 패치 파일을 다시 받아 주세요.',
+  'old-patch':'예전에 받은 패치 파일입니다. 패치 파일을 다시 받아 주세요.'};
+// 칸을 바꿔 넣어도 확장자를 보고 맞는 칸에 넣는다
+const take=f=>{
+  if(!f||how.classList.contains('busy'))return;
+  const kind=/\.xdelta$/i.test(f.name)?'patch':'iso', slot=$('f-'+kind).parentNode;
+  picked[kind]=f;slot.classList.add('set');slot.querySelector('span').textContent=f.name;
+  $('make').classList.toggle('ready',!!(picked.iso&&picked.patch));
+  say(picked.iso&&picked.patch?'준비되었습니다. 한국어판 만들기를 누르세요.':picked.iso?'패치 파일을 넣어 주세요.':'원본 ISO를 넣어 주세요.');
+};
+for(const kind of ['iso','patch'])$('f-'+kind).addEventListener('change',e=>{take(e.target.files[0]);e.target.value=''});
+for(const e of ['dragover','drop'])$('apply').addEventListener(e,ev=>{ev.preventDefault();if(e==='drop')[...ev.dataTransfer.files].forEach(take)});
+$('make').addEventListener('click',async()=>{
+  if(how.classList.contains('busy'))return;
+  if(!picked.iso||!picked.patch)return say(picked.iso?'패치 파일을 먼저 넣어 주세요.':'원본 ISO를 먼저 넣어 주세요.',true);
+  const step=p=>{$('make').style.setProperty('--p',p*100+'%');say(`만드는 중입니다. ${Math.floor(p*100)}%`)};
+  how.classList.add('busy');step(0);
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(await Patch.apply(picked.iso,picked.patch,step));a.download=KO;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),6e5);
+    say(`${KO}를 저장합니다. 다운로드가 끝날 때까지 이 창을 닫지 마세요.`);
+  }catch(e){
+    if(!WRONG[e.code])console.error(e);
+    say(WRONG[e.code]||(/NotReadable|NotFound/.test(e.name)?'파일을 읽을 수 없습니다. 파일을 다시 골라 주세요.':'만들지 못했습니다. '+e.message),true);
+  }
+  how.classList.remove('busy');$('make').style.removeProperty('--p');
+});
 // 메뉴 커서: 게임처럼 고른 항목의 설명을 위쪽 막대에 표시
 for(const box of document.querySelectorAll('.title,.menu')){
   const items=[...box.querySelectorAll('[data-tip]')], tip=box.querySelector('.tip');
-  const pick=a=>{items.forEach(i=>(i.closest('li')||i).classList.toggle('on',i===a));tip.textContent=a.dataset.tip};
+  const pick=a=>{items.forEach(i=>(i.closest('ul>li')||i).classList.toggle('on',i===a));tip.textContent=a.dataset.tip};
   items.forEach((a,n)=>{
     for(const e of ['pointerenter','focus','click'])a.addEventListener(e,()=>pick(a));
     a.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();items[(n+d+items.length)%items.length].focus()}});
