@@ -4,13 +4,14 @@
 const IsoPatch = (() => {
   const Vcdiff = typeof module !== 'undefined' ? require('./patch.js') : Patch;
   const T = 2048;
-  // 문제가 있는 쪽을 code로 알려 준다: iso, already, patch
+  // 문제가 있는 쪽을 code로 알려 준다: format(ISO가 아님), iso, already, patch
   class IsoError extends Error { constructor(code, detail) { super(detail ? `${code}: ${detail}` : code); this.code = code; } }
   const read = async (b, at, n) => {
     const d = new Uint8Array(await b.slice(at, at + n).arrayBuffer());
     if (d.length !== n) throw new IsoError('iso', 'cut short');
     return d;
   };
+  const unreadable = e => /NotReadable|NotFound/.test(e.name); // 고른 뒤에 옮기거나 지운 파일
   const view = b => new DataView(b.buffer, b.byteOffset, b.byteLength);
   const latin = b => String.fromCharCode(...b);
   const sha256 = async blob => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -49,10 +50,12 @@ const IsoPatch = (() => {
     }
   }
 
+  const isIso = async blob => latin(new Uint8Array(await blob.slice(16 * T + 1, 16 * T + 6).arrayBuffer())) === 'CD001';
+
   // ISO 안의 파일: 경로 → {lbn, size}
   async function parse(iso) {
+    if (!await isIso(iso)) throw new IsoError('format');
     const files = new Map(), pvd = await read(iso, 16 * T, T);
-    if (latin(pvd.subarray(1, 6)) !== 'CD001') throw new IsoError('iso', 'not ISO 9660');
     const walk = async (lbn, size, prefix, depth) => {
       if (depth > 8) throw new IsoError('iso', 'folders');
       const d = await read(iso, lbn * T, size), v = view(d);
@@ -72,28 +75,31 @@ const IsoPatch = (() => {
     return files;
   }
 
-  // 패치를 받기 전에 이 ISO에 필요한 파일이 모두 있는지 본다. 목록의 순서대로 원본 파일을 돌려준다.
+  // 패치를 받기 전에 이 ISO에 필요한 파일이 모두 있는지 본다.
+  // found: 목록 순서대로의 원본 파일, changed: 패치하지 않는 파일 중 내용이 원본과 다른 것
   async function check(iso, index, progress = () => {}) {
-    const files = await parse(iso).catch(e => { throw e instanceof IsoError ? e : new IsoError('iso', e.message); });
+    const files = await parse(iso).catch(e => { throw e instanceof IsoError || unreadable(e) ? e : new IsoError('iso', e.message); });
     const get = path => { const f = files.get(path); return f && iso.slice(f.lbn * T, f.lbn * T + f.size); };
-    const total = index.files.reduce((n, f) => n + (f.patch ? f.size : 0), 0), found = [];
+    const sums = new Map(), sum = async path => { if (!sums.has(path)) sums.set(path, await sha256(get(path))); return sums.get(path); };
+    const total = index.files.reduce((n, f) => n + (f.sha ? f.size : 0), 0), found = [], changed = [];
     let done = 0;
     for (const f of index.files) {
-      const old = get(f.from);
-      if (f.patch) {
-        if (!old || await sha256(old) !== f.sha) {
-          const now = get(f.path);
-          throw new IsoError(now && await sha256(now) === f.patch.sha ? 'already' : 'iso', f.from);
-        }
+      const old = f.text === undefined ? get(f.from) : new Blob([f.text]), fits = old && old.size === f.size;
+      if (f.sha) {
+        const same = fits && await sum(f.from) === f.sha;
+        if (!same && f.patch) throw new IsoError(get(f.path) && await sum(f.path) === f.patch.sha ? 'already' : 'iso', f.from);
+        if (!fits) throw new IsoError('iso', f.from);
+        if (!same) changed.push(f.path);
         progress((done += f.size) / total);
-      } else if (!f.spare && (!old || old.size !== f.size)) throw new IsoError('iso', f.from);
-      found.push(old && old.size === f.size ? old : null); // 게임이 쓰지 않는 파일은 없으면 비워 둔다
+      }
+      found.push(fits ? old : null); // 업데이트 파일은 게임이 쓰지 않아, 없으면 비워 둔다
     }
-    return found;
+    return {found, changed};
   }
 
-  async function apply(iso, index, pack, progress = () => {}) {
-    const found = await check(iso, index), total = index.files.reduce((n, f) => n + (f.patch ? f.patch.size : 0), 0);
+  // found는 check가 돌려준 것이다
+  async function apply(found, index, pack, progress = () => {}) {
+    const total = index.files.reduce((n, f) => n + (f.patch ? f.patch.size : 0), 0);
     const zeros = new Blob([new Uint8Array(1 << 20)]), parts = [pack.slice(0, index.head)];
     let at = index.head, done = 0;
     const fill = to => { while (at < to) { const n = Math.min(to - at, zeros.size); parts.push(zeros.slice(0, n)); at += n; } };
@@ -112,6 +118,6 @@ const IsoPatch = (() => {
     fill(index.size);
     return new Blob(parts, {type: 'application/octet-stream'});
   }
-  return {md5, parse, check, apply, IsoError};
+  return {md5, isIso, unreadable, parse, check, apply, IsoError};
 })();
 if (typeof module !== 'undefined') module.exports = IsoPatch;

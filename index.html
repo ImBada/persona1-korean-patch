@@ -174,7 +174,7 @@ dt{color:#ffc71e}dd{margin:0;overflow-wrap:anywhere}
 </div>
 </section>
 <script src="patch.js"></script>
-<script src="isopatch.js"></script>
+<script src="isopatch.js?v=2"></script>
 <script>
 {
 // 한국어판 만들기: 고른 파일은 브라우저 안에서만 읽고 쓴다
@@ -191,7 +191,9 @@ const $=id=>document.getElementById(id), how=document.querySelector('.how'), pic
 const say=(text,bad)=>{$('status').textContent=text;$('status').classList.toggle('bad',!!bad)};
 const step=(text,p)=>{$('make').style.setProperty('--p',p*100+'%');say(`${text} ${Math.floor(p*100)}%`)};
 const busy=()=>how.classList.contains('busy');
+const LOST='파일을 읽을 수 없습니다. 파일을 다시 골라 주세요.';
 const WRONG={
+  format:'ISO 파일이 아닙니다. 압축 파일이면 풀고, CSO면 ISO로 바꿔서 골라 주세요.',
   iso:'원본 ISO가 맞지 않습니다. 일본판 ULJM-05422 v1.02의 패치하지 않은 ISO인지 확인해 주세요.',
   already:'이미 한국어 패치를 적용한 ISO입니다. 패치하지 않은 원본 ISO를 골라 주세요.',
   either:'원본 ISO나 패치 파일이 맞지 않습니다. 다시 누르면 패치를 자동으로 받아 확인합니다.',
@@ -202,14 +204,19 @@ const show=(kind,f)=>{
   picked[kind]=f;slot.classList.toggle('set',!!f);slot.querySelector('span').textContent=f?f.name:'';
 };
 // 확장자로 알 수 있으면 칸을 바꿔 넣어도 맞는 칸에 넣는다
-const take=(f,kind)=>{
+const take=async(f,kind)=>{
   if(!f||busy())return;
   kind=/\.xdelta/i.test(f.name)?'patch':/\.iso$/i.test(f.name)?'iso':kind||'iso';
   show(kind,f);
   if(kind==='patch')$('manual').hidden=false;
   $('make').style.removeProperty('--p');
-  $('make').classList.toggle('ready',!!picked.iso);
-  say(picked.iso?'준비되었습니다. 한국어판 만들기를 누르세요.':'원본 ISO를 골라 주세요.');
+  const iso=picked.iso;
+  let wrong='';
+  if(iso)try{if(!await IsoPatch.isIso(iso))wrong=WRONG.format}catch(e){console.warn(e);wrong=LOST}
+  // 확인하는 사이에 다른 파일을 골랐거나 만들기를 눌렀으면 그쪽에 맡긴다
+  if(iso!==picked.iso||busy())return;
+  $('make').classList.toggle('ready',!!iso&&!wrong);
+  say(wrong||(iso?'준비되었습니다. 한국어판 만들기를 누르세요.':'원본 ISO를 골라 주세요.'),wrong);
 };
 for(const kind of ['iso','patch'])$('f-'+kind).addEventListener('change',e=>{take(e.target.files[0],kind);e.target.value=''});
 for(const e of ['dragover','drop'])$('apply').addEventListener(e,ev=>{ev.preventDefault();if(e==='drop')[...ev.dataTransfer.files].forEach(f=>take(f))});
@@ -243,7 +250,7 @@ $('make').addEventListener('click',async()=>{
     const iso=picked.iso, checking=p=>step('ISO를 확인하는 중입니다.',p), making=p=>step('한국어판을 만드는 중입니다.',p);
     checking(0);
     original=iso.size===ISO_SIZE&&await IsoPatch.md5(iso,checking)===ISO_MD5;
-    let made;
+    let made, changed=[];
     if(original){
       if(!picked.patch&&!picked.auto){
         step('패치를 받는 중입니다.',0);
@@ -258,31 +265,32 @@ $('make').addEventListener('click',async()=>{
       const lost=e=>{console.warn(e);fail('패치를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')};
       try{
         if(!picked.index){
-          const r=await fetch(INDEX,{cache:'no-cache'});
+          const r=await fetch(INDEX,{cache:'no-cache',signal:AbortSignal.timeout(STALL)});
           if(!r.ok)throw new Error('HTTP '+r.status);
           picked.index=await r.json();
         }
       }catch(e){return lost(e)}
       checking(0);
-      await IsoPatch.check(iso,picked.index,checking);
+      const checked=await IsoPatch.check(iso,picked.index,checking);
+      changed=checked.changed;
       if(!picked.pack){
         step('패치를 받는 중입니다.',0);
         try{picked.pack=await fetchPatch(PACK,picked.index.pack)}
         catch(e){picked.index=null;return lost(e)}
       }
-      made=await IsoPatch.apply(iso,picked.index,picked.pack,making);
+      made=await IsoPatch.apply(checked.found,picked.index,picked.pack,making);
     }
     const a=document.createElement('a');
     a.href=URL.createObjectURL(made);
     a.download=KO;a.click();
     fetch(COUNT,{mode:'no-cors',cache:'no-store'}).catch(()=>{});
     setTimeout(()=>URL.revokeObjectURL(a.href),6e5);
-    say(`${KO}를 저장합니다. 다운로드가 끝날 때까지 이 창을 닫지 마세요.`);
+    say(`${KO}를 저장합니다. 다운로드가 끝날 때까지 이 창을 닫지 마세요.`+(changed.length?` 고른 ISO의 파일 ${changed.length}개가 원본과 다릅니다. 게임에 문제가 생기면 다른 원본 ISO로 다시 만들어 주세요.`:''));
   }catch(e){
     let code=e.code;
     if(!WRONG[code]){
       console.error(e);
-      return fail(/NotReadable|NotFound/.test(e.name)?'파일을 읽을 수 없습니다. 파일을 다시 골라 주세요.':'만들지 못했습니다. '+e.message);
+      return fail(IsoPatch.unreadable(e)?LOST:'만들지 못했습니다. '+e.message);
     }
     // 직접 넣은 패치가 의심되면 빼서, 다시 누를 때 자동으로 받게 한다
     if(original&&picked.patch){
