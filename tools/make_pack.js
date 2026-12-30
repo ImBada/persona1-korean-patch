@@ -3,14 +3,20 @@
 // 원본에 적용해 한국어 ISO와 같은지 확인한다. Persona-KO.kopack은 patch 브랜치에, ko-files.json은 main에 올린다.
 const fs = require('fs'), os = require('os'), path = require('path'), {createHash} = require('crypto'), {execFileSync} = require('child_process');
 const {parse, check, apply, md5} = require('../isopatch.js');
+const ORIGINAL_MD5 = 'a7abd287cb1a46deef5fdbb3f961aa01';
 const T = 2048, BOOT = 'PSP_GAME/SYSDIR/BOOT.BIN', EBOOT = 'PSP_GAME/SYSDIR/EBOOT.BIN';
 const sha = b => createHash('sha256').update(b).digest('hex');
 (async () => {
-  const [A, B] = await Promise.all(process.argv.slice(2, 4).map(async p => {
-    const blob = await fs.openAsBlob(p), files = await parse(blob);
+  const args = process.argv.slice(2);
+  if (args.length !== 2) throw new Error('usage: node tools/make_pack.js ORIGINAL.iso KOREAN.iso');
+  const [A, B] = await Promise.all(args.map(async p => {
+    if (!fs.existsSync(p)) throw new Error(`${p}: no such file`);
+    const blob = await fs.openAsBlob(p), files = await parse(blob).catch(e => { throw new Error(`${p}: ${e.code === 'format' ? 'not an ISO image' : e.message}`); });
     const at = async (from, n) => Buffer.from(await blob.slice(from, from + n).arrayBuffer());
     return {blob, files, at, read: p => at(files.get(p).lbn * T, files.get(p).size)};
   }));
+  // 다른 ISO로 만들면 그 ISO의 해시가 목록에 들어가, 정상 원본을 거부하게 된다
+  if (await md5(A.blob) !== ORIGINAL_MD5) throw new Error(`${args[0]}: not the original ISO (MD5 ${ORIGINAL_MD5})`);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopack-')), at = n => path.join(tmp, n), files = [];
   const head = Math.min(...[...B.files.values()].map(f => f.lbn)) * T, parts = [await B.at(0, head)];
   let end = head;

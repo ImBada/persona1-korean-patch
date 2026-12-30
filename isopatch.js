@@ -107,7 +107,8 @@ const IsoPatch = (() => {
       let data = found[i];
       if (f.patch) {
         const p = f.patch, delta = pack.slice(p.at, p.at + p.length);
-        data = await Vcdiff.apply(data, delta, x => progress((done + p.size * x) / total));
+        // 원본 파일은 check에서 확인했으니, 맞지 않으면 패치 쪽 문제다
+        data = await Vcdiff.apply(data, delta, x => progress((done + p.size * x) / total)).catch(e => { throw e.code === 'iso' ? new IsoError('patch', f.path) : e; });
         if (data.size !== p.size || await sha256(data) !== p.sha) throw new IsoError('patch', f.path);
         done += p.size;
       }
