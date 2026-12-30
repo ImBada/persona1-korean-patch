@@ -1,5 +1,7 @@
 # 페르소나 1 한국어 패치
 
+https://imbada.github.io/persona1-korean-patch/
+
 PSP 일본판 페르소나(`ULJM-05422` v1.02)의 비공식 한국어 패치 배포 페이지입니다.
 
 - `index.html`: 배포 페이지 (GitHub Pages)
