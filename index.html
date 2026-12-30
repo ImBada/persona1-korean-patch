@@ -193,7 +193,7 @@ const step=(text,p)=>{$('make').style.setProperty('--p',p*100+'%');say(`${text} 
 const busy=()=>how.classList.contains('busy');
 // 스크립트 파일을 받지 못했으면 알려 준다
 const loaded=()=>typeof Patch!=='undefined'&&typeof IsoPatch!=='undefined'||say('페이지를 다 불러오지 못했습니다. 새로고침해 주세요.',true);
-const LOST='파일을 읽을 수 없습니다. 파일을 다시 골라 주세요.';
+const LOST='ISO 파일을 읽을 수 없습니다. 다시 골라 주세요.', RELOAD='새 버전이 나왔습니다. 페이지를 새로고침한 뒤 다시 만들어 주세요.';
 const WRONG={
   format:'ISO 파일이 아닙니다. 압축 파일이면 풀고, CSO면 ISO로 바꿔서 골라 주세요.',
   iso:'원본 ISO가 맞지 않습니다. 일본판 ULJM-05422 v1.02의 패치하지 않은 ISO인지 확인해 주세요.',
@@ -221,15 +221,18 @@ const take=async(f,kind)=>{
 for(const kind of ['iso','patch'])$('f-'+kind).addEventListener('change',e=>{take(e.target.files[0],kind);e.target.value=''});
 for(const e of ['dragover','drop'])$('apply').addEventListener(e,ev=>{ev.preventDefault();if(e==='drop')[...ev.dataTransfer.files].forEach(f=>take(f))});
 const genuine=async(blob,sum)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('')===sum;
+const httpError=r=>Object.assign(new Error('HTTP '+r.status),{server:true});
 // 한동안 아무것도 오지 않으면 그만둔다. AbortSignal.timeout은 Safari 15에 없어 쓰지 않는다.
-const fetchIndex=async()=>{
+const fetchText=async url=>{
   const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),STALL);
   try{
-    const r=await fetch(INDEX,{cache:'no-cache',signal:stop.signal});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    return await r.json();
+    const r=await fetch(url,{cache:'no-cache',signal:stop.signal});
+    if(!r.ok)throw httpError(r);
+    return await r.text();
   }finally{clearTimeout(timer)}
 };
+// 새 버전이 나오기 전에 연 페이지인지 본다. 새 페이지에는 다른 SHA256이 적혀 있다.
+const outdated=()=>fetchText(location.pathname).then(t=>!t.includes(SHA256),()=>false);
 const fetchPatch=async(url,sum)=>{
   const stop=new AbortController();let timer;
   const alive=()=>{clearTimeout(timer);timer=setTimeout(()=>stop.abort(),STALL)};
@@ -237,7 +240,7 @@ const fetchPatch=async(url,sum)=>{
     alive();
     // 새 버전을 낸 뒤에 옛 파일이 오지 않게, 주소에 해시를 붙인다
     const r=await fetch(url+'?v='+sum.slice(0,8),{signal:stop.signal});
-    if(!r.ok)throw new Error('HTTP '+r.status);
+    if(!r.ok)throw httpError(r);
     const total=+r.headers.get('content-length'), from=r.body.getReader(), parts=[];
     for(let n=0;;){
       const {done,value}=await from.read();
@@ -262,12 +265,22 @@ $('make').addEventListener('click',async()=>{
     let made, changed=[];
     if(original){
       // 다른 xdelta도 오류 없이 적용될 수 있어, 직접 넣은 패치는 먼저 확인한다
-      if(picked.patch&&!await genuine(picked.patch,SHA256))throw new IsoPatch.IsoError('patch');
+      if(picked.patch){
+        let good;
+        try{good=await genuine(picked.patch,SHA256)}
+        catch(e){console.warn(e);show('patch',null);return fail('패치 파일을 읽을 수 없습니다. 다시 누르면 패치를 자동으로 받습니다.')}
+        if(!good){
+          if(await outdated())return fail(RELOAD);
+          throw new IsoPatch.IsoError('patch');
+        }
+      }
       if(!picked.patch&&!picked.auto){
         step('패치를 받는 중입니다.',0);
         try{picked.auto=await fetchPatch(PATCH,SHA256)}
         catch(e){
-          console.warn(e);$('manual').hidden=false;
+          console.warn(e);
+          if(e.old&&await outdated())return fail(RELOAD);
+          $('manual').hidden=false;
           return fail('패치를 자동으로 받지 못했습니다. 패치 파일을 받아 위 칸에 넣고 다시 눌러 주세요.');
         }
       }
@@ -275,9 +288,11 @@ $('make').addEventListener('click',async()=>{
     }else{
       const lost=e=>{
         console.warn(e);
-        fail(e.old?'받은 패치가 최신 버전과 다릅니다. 5분쯤 뒤에 다시 눌러 주세요.':'패치를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+        fail(e.old?'받은 패치가 최신 버전과 다릅니다. 5분쯤 뒤에 다시 눌러 주세요.'
+          :e.server||e instanceof SyntaxError?'패치 서버에 문제가 있습니다. 잠시 뒤에 다시 눌러 주세요.'
+          :'패치를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
       };
-      try{picked.index=picked.index||await fetchIndex()}
+      try{picked.index=picked.index||JSON.parse(await fetchText(INDEX))}
       catch(e){return lost(e)}
       checking(0);
       const checked=await IsoPatch.check(iso,picked.index,checking);
