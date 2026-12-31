@@ -76,6 +76,7 @@ nav>:focus-visible{box-shadow:inset 0 2px #1c1613,inset 0 -2px #1c1613}
 /* 장비 화면의 표 */
 .how{width:min(100%,calc(var(--z)*110px + 420px));margin:0 auto;animation:in .5s}
 .how h2{margin:0 0 6px;color:#8f8f8f;font-size:calc(var(--z)*2px + 13px);font-weight:600;text-align:center}
+.src{margin:0 0 8px;color:#c9c9c9;font-size:calc(var(--z)*1px + 13px);line-height:1.55;text-wrap:pretty}.src a{color:#ffc71e;text-decoration:underline;text-underline-offset:.2em}.src a:focus-visible{outline:2px solid #ffd21e;outline-offset:2px}
 .how ol{list-style:none;counter-reset:n;margin:0;padding:calc(var(--z)*2px) 20px;border:2px solid #3f3f3f;border-right-width:calc(var(--z)*4px);background:#0009;font-size:calc(var(--z)*2px + 14px)}
 .how li{counter-increment:n;position:relative;padding:.7em 0 .7em 2em;line-height:1.55;word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere}
 .how li+li{border-top:1px solid #3f3f3f}
@@ -152,6 +153,8 @@ dt{color:#ffc71e}dd{margin:0;overflow-wrap:anywhere}
 <div class="cols">
 <div class="how">
 <h2>설치 방법</h2>
+<p class="src">본 한국어 패치는 반드시 본인이 직접 보유한 게임에서 <a href="https://www.google.com/search?q=PSP%20UMD%20%EC%B6%94%EC%B6%9C%20%EB%B0%A9%EB%B2%95" target="_blank" rel="noopener">추출</a>한 ISO 파일에 적용을 하셔야 합니다. PS Store 다운로드판의 경우 <a href="https://consolemods.org/wiki/PSP:Creating_Game_Backups" target="_blank" rel="noopener">이곳</a>을 참고해주세요. 그 이외의 방식에서 작동을 보장하지 않습니다.</p>
+<p class="src">본인이 보유하고 있는 게임을 롬파일로 생성 후 모딩하는 것은 저작권법에 따라 <a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A0%80%EC%9E%91%EA%B6%8C%EB%B2%95" target="_blank" rel="noopener">합법</a>입니다. 소니의 BIOS가 포함되지 않은 <a href="https://www.ppsspp.org/" target="_blank" rel="noopener">에뮬레이터</a>도 합법에 해당합니다. <b>롬파일을 공유하는 것은 불법입니다.</b></p>
 <ol>
 <li>원본 ISO를 고릅니다. (해시값이 다르더라도 일본어판이면 상관없습니다)
 <div class="slot"><b>원본 ISO</b><span></span><i></i><input class="on" type="file" id="f-iso" aria-label="원본 ISO" data-tip="원본 ISO를 고릅니다"></div></li>
